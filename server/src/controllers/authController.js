@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 import { env } from '../config/env.js'
 import {
+  authCookieName,
   clearAuthCookies,
   csrfCookieName,
   csrfCookieOptions,
@@ -85,6 +86,8 @@ export const login = asyncHandler(async (request, response) => {
 })
 
 export const getCurrentUser = (request, response) => {
+  // Migrate sessions created before the shared /api cookie path was introduced.
+  setAuthCookie(response, request.cookies?.[authCookieName])
   response.json({
     success: true,
     message: 'Authenticated profile retrieved.',
