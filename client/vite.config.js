@@ -13,5 +13,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Keep Vitest unit tests separate from the Playwright E2E suite in tests/campusfind.
+    include: ['src/**/*.{test,spec}.{js,jsx}'],
   },
 })
