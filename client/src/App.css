@@ -158,6 +158,95 @@
   justify-content: flex-end;
 }
 
+.nav-guest-actions,
+.nav-account-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.nav-register-link,
+.nav-account-actions a,
+.nav-account-actions button,
+.mobile-account > a,
+.mobile-account > button {
+  border: 0;
+  color: var(--brand-deep-teal);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.nav-account {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+
+.nav-account .user-profile-summary {
+  justify-items: end;
+  gap: 2px;
+}
+
+.user-profile-summary {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  color: var(--brand-deep-teal);
+  line-height: 1.25;
+}
+
+.user-profile-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-profile-email {
+  overflow: hidden;
+  color: #536560;
+  font-size: 10px;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-profile-email:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.user-role-badge {
+  width: fit-content;
+  padding: 3px 7px;
+  border: 1px solid #c8d8ca;
+  border-radius: 999px;
+  color: #244b3b;
+  background: #e7eee5;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: 0.55px;
+}
+
+.user-role-badge[data-role='FACULTY'] {
+  border-color: #e5cdb5;
+  color: #754729;
+  background: #f7ecdf;
+}
+
+.nav-auth-error {
+  max-width: 240px;
+  color: #873e30;
+  font-size: 10px;
+  text-align: right;
+}
+
 .login-button {
   display: inline-flex;
   min-width: 100px;
@@ -189,6 +278,18 @@
 .menu-toggle,
 .mobile-nav {
   display: none;
+}
+
+.mobile-auth-actions,
+.mobile-account {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: 10px 12px 0;
+}
+
+.mobile-account .user-profile-summary {
+  justify-items: start;
 }
 
 .hero-section {
@@ -764,6 +865,16 @@
   .mobile-nav .login-button {
     align-self: flex-start;
     margin: 8px 12px 0;
+  }
+
+  .mobile-account .user-profile-email {
+    max-width: calc(100vw - 90px);
+  }
+
+  .mobile-account > a,
+  .mobile-account > button,
+  .mobile-auth-actions > a:not(.login-button) {
+    padding: 8px 0;
   }
 
   .hero-section {

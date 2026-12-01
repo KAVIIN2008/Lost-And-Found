@@ -14,6 +14,7 @@ Open the local URL printed by Vite. To create and check the production build, ru
 ```sh
 npm run build
 npm run lint
+npm test
 ```
 
-The `/lost` and `/found` routes currently show informational placeholders.
+The authentication UI uses the Express API proxied at `/api` during development. The `/lost` and `/found` routes retain their existing listing and report flows.
