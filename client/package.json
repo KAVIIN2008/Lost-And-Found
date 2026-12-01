@@ -8,7 +8,11 @@
     "build": "vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:e2e": "playwright test --config=playwright.qa.config.js",
+    "test:e2e:ui": "playwright test --config=playwright.qa.config.js --ui",
+    "test:e2e:report": "playwright show-report playwright-report",
+    "test:e2e:summary": "node scripts/generate-test-report.mjs"
   },
   "dependencies": {
     "lucide-react": "^1.84.0",

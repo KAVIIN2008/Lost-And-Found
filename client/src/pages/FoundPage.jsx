@@ -175,6 +175,12 @@ function FoundPage() {
                   onPointerEnter={(event) => handleCardPointerMove(event, item.id)}
                   onPointerMove={(event) => handleCardPointerMove(event, item.id)}
                   onPointerLeave={() => setHoveredItemId(null)}
+                  onFocusCapture={() => setHoveredItemId(item.id)}
+                  onBlurCapture={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setHoveredItemId(null)
+                    }
+                  }}
                 >
                   <LostItemCard
                     item={item}
