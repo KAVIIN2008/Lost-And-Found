@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
   Bell,
-  Bookmark,
   Box,
   ChevronDown,
   CircleUserRound,
@@ -10,7 +9,6 @@ import {
   LogOut,
   Menu,
   Search,
-  Settings,
   X,
 } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
@@ -231,12 +229,8 @@ function Navbar() {
                         <span>Browse Lost Items</span>
                       </Link>
                       <Link to="/found" onClick={closeMenu}>
-                        <Bookmark aria-hidden="true" />
+                        <Box aria-hidden="true" />
                         <span>Browse Found Items</span>
-                      </Link>
-                      <Link to="/account" onClick={closeMenu}>
-                        <Settings aria-hidden="true" />
-                        <span>Account Details</span>
                       </Link>
                     </div>
 
