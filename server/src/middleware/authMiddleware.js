@@ -13,7 +13,7 @@ export function authCookieOptions() {
     httpOnly: true,
     secure: env.nodeEnv === 'production',
     sameSite: 'lax',
-    path: '/api/auth',
+    path: '/api',
   }
 }
 
@@ -22,11 +22,13 @@ export function csrfCookieOptions() {
     httpOnly: false,
     secure: env.nodeEnv === 'production',
     sameSite: 'lax',
-    path: '/api/auth',
+    path: '/api',
   }
 }
 
 export function setAuthCookie(response, token) {
+  // Remove the previous auth-only cookie path before using the shared API path.
+  response.clearCookie(authCookieName, { ...authCookieOptions(), path: '/api/auth' })
   response.cookie(authCookieName, token, {
     ...authCookieOptions(),
     maxAge: env.jwtCookieMaxAge,
@@ -36,6 +38,8 @@ export function setAuthCookie(response, token) {
 export function clearAuthCookies(response) {
   response.clearCookie(authCookieName, authCookieOptions())
   response.clearCookie(csrfCookieName, csrfCookieOptions())
+  response.clearCookie(authCookieName, { ...authCookieOptions(), path: '/api/auth' })
+  response.clearCookie(csrfCookieName, { ...csrfCookieOptions(), path: '/api/auth' })
 }
 
 export const requireAuth = asyncHandler(async (request, _response, next) => {
