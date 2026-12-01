@@ -19,7 +19,10 @@ function AccountPage() {
   }
 
   return (
-    <div\n      className="site-shell auth-page-shell"\n      style={{ "--campus-background": `url("${campusBg}")` }}\n    >
+    <div
+      className="site-shell auth-page-shell"
+      style={{ '--campus-background': `url("${campusBg}")` }}
+    >
       <Navbar />
       <main className="auth-page-main page-width">
         <section className="auth-panel account-panel" aria-labelledby="account-heading">
