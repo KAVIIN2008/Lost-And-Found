@@ -460,3 +460,29 @@
     animation: none;
   }
 }
+
+
+/*
+ * Keep open header panels in the header's own space. This pushes the homepage
+ * down while a panel is open instead of letting it cover the hero content.
+ */
+.site-header:has(.profile-popover) {
+  padding-bottom: 470px;
+}
+
+.site-header:has(.notification-popover) {
+  padding-bottom: 230px;
+}
+
+.profile-popover,
+.notification-popover {
+  max-height: min(460px, calc(100vh - 112px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 980px) and (min-width: 721px) {
+  .site-header:has(.profile-popover) {
+    padding-bottom: 470px;
+  }
+}
