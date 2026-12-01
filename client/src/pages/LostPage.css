@@ -818,7 +818,7 @@
   background: #f8f1e9;
 }
 
-.lost-page-shell::before {
+.site-shell.lost-page-shell::before {
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
@@ -851,7 +851,7 @@
 }
 
 @media (max-width: 720px) {
-  .lost-page-shell::before {
+  .site-shell.lost-page-shell::before {
     height: 690px;
     background-image:
       linear-gradient(

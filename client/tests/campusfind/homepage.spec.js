@@ -6,19 +6,19 @@ test.describe('Homepage and navigation', () => {
     await expect(page).toHaveTitle(/CampusFind/)
     await expect(page.getByRole('link', { name: 'CampusFind home' })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Lost something? Found something?' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Lost Items' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Found Items' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Lost Items', exact: true })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Found Items', exact: true })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Login' })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Register' })).toBeVisible()
   })
 
   test('main navigation opens the Lost and Found pages', async ({ page }) => {
     await page.goto('/')
-    await page.getByRole('link', { name: 'Lost Items' }).click()
+    await page.getByRole('link', { name: 'Lost Items', exact: true }).click()
     await expect(page).toHaveURL(/\/lost$/)
     await expect(page.getByRole('heading', { name: "Find what you've lost." })).toBeVisible()
 
-    await page.getByRole('link', { name: 'Found Items' }).click()
+    await page.getByRole('link', { name: 'Found Items', exact: true }).click()
     await expect(page).toHaveURL(/\/found$/)
     await expect(page.getByRole('heading', { name: 'Someone found something.' })).toBeVisible()
   })

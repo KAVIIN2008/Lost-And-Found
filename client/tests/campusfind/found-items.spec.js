@@ -89,7 +89,7 @@ test.describe('Found Items', () => {
     await expect(dialog.getByText('Device location permission granted.')).toBeVisible()
     await expect(dialog.getByRole('button', { name: 'Prepare report' })).toBeEnabled()
     await dialog.getByRole('button', { name: 'Prepare report' }).click()
-    await expect(dialog.getByRole('status')).toContainText('Nothing has been submitted.')
+    await expect(dialog.locator('.found-report-status')).toContainText('Nothing has been submitted.')
     await expect(dialog).toContainText('Report uploads are not connected yet.')
   })
 })

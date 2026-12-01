@@ -27,7 +27,7 @@ test.describe('Account and personal reports', () => {
     await expect(page.getByRole('heading', { name: 'QA Lost Backpack' })).toBeVisible()
     await expect(page.getByText('Still missing')).toBeVisible()
     await page.getByRole('button', { name: 'Mark as returned to me' }).click()
-    await expect(page.getByText('Returned to owner')).toBeVisible()
+    await expect(page.getByText('Returned to owner', { exact: true })).toBeVisible()
 
     await page.getByRole('button', { name: 'Add report' }).click()
     await page.getByLabel('Report type').selectOption('FOUND')
@@ -40,11 +40,11 @@ test.describe('Account and personal reports', () => {
     await expect(page.getByRole('heading', { name: 'QA Found Headphones' })).toBeVisible()
     await expect(page.getByText('Awaiting handover')).toBeVisible()
     await page.getByRole('button', { name: 'Mark as handed over' }).click()
-    await expect(page.getByText('Handed over')).toBeVisible()
+    await expect(page.getByText('Handed over', { exact: true })).toBeVisible()
 
     await page.reload()
-    await expect(page.getByText('Returned to owner')).toBeVisible()
-    await expect(page.getByText('Handed over')).toBeVisible()
+    await expect(page.getByText('Returned to owner', { exact: true })).toBeVisible()
+    await expect(page.getByText('Handed over', { exact: true })).toBeVisible()
     await expect(page.locator('.account-stat-card').nth(0)).toContainText('2')
     await expect(page.locator('.account-stat-card').nth(3)).toContainText('2')
 

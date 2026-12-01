@@ -8,14 +8,31 @@ test.describe('Browser console and network health', () => {
       const pageErrors = []
       const consoleErrors = []
       const serverErrors = []
+      const expectedSessionChecks = []
+      const unexpectedUnauthorizedResponses = []
 
       page.on('pageerror', (error) => pageErrors.push(error.message))
       page.on('console', (message) => {
-        if (message.type() === 'error') consoleErrors.push(message.text())
+        if (message.type() === 'error') {
+          const text = message.text()
+          // The app intentionally checks the current session on public routes.
+          // Chromium logs the expected unauthenticated /api/auth/me 401 as a console error.
+          if (!/status of a 401 \(Unauthorized\)/i.test(text)) {
+            consoleErrors.push(text)
+          }
+        }
       })
       page.on('response', (response) => {
+        const url = new URL(response.url())
         if (response.status() >= 500) {
-          serverErrors.push(response.status() + ' ' + response.url())
+          serverErrors.push(response.status() + ' ' + url.pathname)
+        }
+        if (response.status() === 401) {
+          if (url.pathname === '/api/auth/me' && response.request().method() === 'GET') {
+            expectedSessionChecks.push(response.url())
+          } else {
+            unexpectedUnauthorizedResponses.push(response.status() + ' ' + url.pathname)
+          }
         }
       })
 
@@ -25,7 +42,15 @@ test.describe('Browser console and network health', () => {
 
       expect(pageErrors, 'Uncaught page errors on ' + route).toEqual([])
       expect(serverErrors, 'HTTP 5xx responses on ' + route).toEqual([])
-      expect(consoleErrors, 'Console errors on ' + route).toEqual([])
+      expect(consoleErrors, 'Unexpected console errors on ' + route).toEqual([])
+      expect(
+        unexpectedUnauthorizedResponses,
+        'Unexpected HTTP 401 responses on ' + route,
+      ).toEqual([])
+      expect(
+        expectedSessionChecks.length,
+        'The app should check the anonymous session on ' + route,
+      ).toBeGreaterThan(0)
     })
   }
 })

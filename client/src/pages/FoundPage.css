@@ -1028,7 +1028,7 @@
   background: #f4f4e9;
 }
 
-.found-page-shell::before {
+.site-shell.found-page-shell::before {
   position: absolute;
   z-index: -1;
   inset: 0 0 auto;
@@ -1061,7 +1061,7 @@
 }
 
 @media (max-width: 720px) {
-  .found-page-shell::before {
+  .site-shell.found-page-shell::before {
     height: 700px;
     background-image:
       linear-gradient(

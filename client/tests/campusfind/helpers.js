@@ -28,6 +28,6 @@ export async function registerThroughUi(page, role = 'STUDENT') {
 
 export async function logoutThroughUi(page) {
   await page.getByRole('button', { name: 'Open profile menu' }).click()
-  await page.getByRole('button', { name: /log out/i }).click()
+  await page.locator('.profile-logout-button').click()
   await expect(page.getByRole('link', { name: 'Login' })).toBeVisible()
 }
