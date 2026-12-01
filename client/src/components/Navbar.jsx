@@ -32,6 +32,11 @@ function getInitials(fullName = '') {
     .join('') || 'U'
 }
 
+function getFirstName(fullName = '') {
+  const firstName = fullName.trim().split(/\\s+/)[0] || 'there'
+  return firstName.charAt(0).toLocaleUpperCase() + firstName.slice(1)
+}
+
 function getRoleLabel(role = '') {
   if (role === 'FACULTY') return 'Faculty'
   if (role === 'STUDENT') return 'Student'
@@ -121,8 +126,7 @@ function Navbar() {
         <div className="header-actions" ref={headerActionsRef}>
           {user ? (
             <div className="signed-in-actions">
-              <div className="header-popover-anchor">
-                <button
+              <button
                   className="notification-trigger"
                   type="button"
                   aria-label="Notifications"
@@ -154,7 +158,6 @@ function Navbar() {
                     </div>
                   </section>
                 )}
-              </div>
 
               <span className="header-action-divider" aria-hidden="true" />
 
@@ -178,7 +181,7 @@ function Navbar() {
                     )}
                   </span>
                   <span className="profile-trigger-copy">
-                    <strong>Welcome back, {user.fullName.split(' ')[0]}!</strong>
+                    <strong>Welcome back, {getFirstName(user.fullName)}!</strong>
                     <span>{roleLabel} · Campus member</span>
                   </span>
                   <ChevronDown className="profile-chevron" aria-hidden="true" />
