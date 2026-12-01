@@ -179,7 +179,7 @@
   white-space: nowrap;
 }
 
-.profile-popover-user > span:not(.profile-role-chip) {
+.profile-popover-user > span:not(.profile-role-chip),\n.profile-popover-user > a {
   overflow: hidden;
   color: #6c7772;
   font-size: 10px;
@@ -187,7 +187,7 @@
   white-space: nowrap;
 }
 
-.profile-popover-user .profile-welcome-label {
+.profile-popover-user > a {\n  color: #6c7772;\n  font-size: 10px;\n  text-decoration: none;\n}\n\n.profile-popover-user > a:hover {\n  color: #8b3e1f;\n  text-decoration: underline;\n  text-underline-offset: 2px;\n}\n\n.profile-popover-user .profile-welcome-label {
   color: #8a8177;
   font-size: 9px;
   font-weight: 700;
