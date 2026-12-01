@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://lost-and-found-3hd0.onrender.com/api/:path*"
+    }
+  ]
+}
