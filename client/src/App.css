@@ -30,7 +30,7 @@
   pointer-events: none;
 }
 
-.site-shell#home::after {
+.site-shell::after {
   position: fixed;
   z-index: 10;
   inset: 0;
@@ -57,6 +57,22 @@
   background-color: rgb(23 43 54 / 12%);
   backdrop-filter: blur(3px);
   opacity: 1;
+}
+
+/* Spotlight mode: keep the open menu crisp and blur the rest of the page. */
+.site-shell:has(.profile-popover)::after,
+.site-shell:has(.notification-popover)::after {
+  background-color: rgb(23 43 54 / 16%);
+  backdrop-filter: blur(5px);
+  opacity: 1;
+}
+
+.site-shell:has(.profile-popover) .profile-popover,
+.site-shell:has(.notification-popover) .notification-popover {
+  border-color: rgb(255 255 255 / 92%);
+  box-shadow:
+    0 24px 64px rgb(13 35 39 / 28%),
+    0 0 0 1px rgb(255 255 255 / 55%);
 }
 
 .page-width {
