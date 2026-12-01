@@ -11,6 +11,7 @@ process.env.PORT = '5000'
 
 let app
 let User
+let ItemReport
 let mongoServer
 let connectDatabase
 let disconnectDatabase
@@ -42,9 +43,11 @@ before(async () => {
 
   ;({ default: app } = await import('../src/app.js'))
   ;({ default: User } = await import('../src/models/User.js'))
+  ;({ default: ItemReport } = await import('../src/models/ItemReport.js'))
   ;({ connectDatabase, disconnectDatabase } = await import('../src/config/db.js'))
   await connectDatabase()
   await User.init()
+  await ItemReport.init()
 })
 
 after(async () => {
@@ -178,4 +181,89 @@ test('role middleware denies Student access to Admin-only actions', async () => 
   })
 
   assert.equal(error.statusCode, 403)
+})
+
+
+test('stores personal lost and found reports and tracks returned or handed-over status', async () => {
+  const studentAgent = request.agent(app)
+  const csrfToken = await getCsrfToken(studentAgent)
+
+  await postWithCsrf(studentAgent, '/api/auth/login', {
+    email: student.email,
+    password: student.password,
+  }, csrfToken).expect(200)
+
+  const lostResponse = await postWithCsrf(studentAgent, '/api/items', {
+    type: 'LOST',
+    name: 'Black backpack',
+    category: 'Bags',
+    description: 'Black backpack with a small tan zipper pull.',
+    location: 'Campus canteen',
+    reportedAt: new Date().toISOString(),
+  }, csrfToken).expect(201)
+
+  const foundResponse = await postWithCsrf(studentAgent, '/api/items', {
+    type: 'FOUND',
+    name: 'Water bottle',
+    category: 'Accessories',
+    description: 'Pale green metal bottle found after class.',
+    location: 'Block A',
+  }, csrfToken).expect(201)
+
+  assert.equal(lostResponse.body.data.report.status, 'OPEN')
+  assert.equal(foundResponse.body.data.report.status, 'OPEN')
+
+  await studentAgent
+    .patch(`/api/items/${lostResponse.body.data.report.id}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({ status: 'RETURNED' })
+    .expect(200)
+
+  await studentAgent
+    .patch(`/api/items/${foundResponse.body.data.report.id}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({ status: 'HANDED_OVER' })
+    .expect(200)
+
+  await studentAgent
+    .patch(`/api/items/${lostResponse.body.data.report.id}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({ status: 'HANDED_OVER' })
+    .expect(400)
+
+  const myReports = await studentAgent.get('/api/items/mine').expect(200)
+  assert.equal(myReports.body.data.reports.length, 2)
+  assert.equal(
+    myReports.body.data.reports.find((report) => report.type === 'LOST').status,
+    'RETURNED',
+  )
+  assert.equal(
+    myReports.body.data.reports.find((report) => report.type === 'FOUND').status,
+    'HANDED_OVER',
+  )
+
+  const facultyAgent = request.agent(app)
+  const facultyCsrf = await getCsrfToken(facultyAgent)
+  await postWithCsrf(facultyAgent, '/api/auth/register', {
+    fullName: 'Another Faculty Member',
+    email: 'another-faculty@example.com',
+    password: 'faculty-password-789',
+    role: 'FACULTY',
+  }, facultyCsrf).expect(201)
+
+  const otherReports = await facultyAgent.get('/api/items/mine').expect(200)
+  assert.deepEqual(otherReports.body.data.reports, [])
+  await facultyAgent
+    .patch(`/api/items/${lostResponse.body.data.report.id}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', facultyCsrf)
+    .send({ status: 'RETURNED' })
+    .expect(404)
+})
+
+test('protects item reports from requests without a signed-in session', async () => {
+  await request(app).get('/api/items/mine').expect(401)
 })
