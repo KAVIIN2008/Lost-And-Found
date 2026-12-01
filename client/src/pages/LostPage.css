@@ -37,38 +37,7 @@
   font-family: var(--lost-body-font);
 }
 
-.lost-page-shell::before {
-  content: none;
-}
-
-.lost-page-shell::after {
-  position: absolute;
-  z-index: 10;
-  inset: 0;
-  background-color: transparent;
-  backdrop-filter: blur(0);
-  content: '';
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    background-color 240ms ease,
-    backdrop-filter 240ms ease,
-    opacity 240ms ease;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lost-page-shell:has(.lost-item-card:hover)::after {
-    background-color: rgb(23 43 54 / 10%);
-    backdrop-filter: blur(2px);
-    opacity: 1;
-  }
-}
-
-.lost-page-shell:not(:has(.lost-item-card:hover)):has(.lost-item-card:focus-visible)::after {
-  background-color: rgb(23 43 54 / 10%);
-  backdrop-filter: blur(2px);
-  opacity: 1;
-}
+/* Page-wide hover/focus blur is intentionally disabled on the Lost Items page. */
 
 .lost-page-content {
   padding-top: 42px;
@@ -329,19 +298,6 @@
 .lost-item-card:focus-visible {
   outline: 3px solid #8a9b91;
   outline-offset: 3px;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .lost-page-shell:has(.lost-item-card:hover) .lost-item-card:not(:hover) {
-    filter: blur(1.5px) brightness(0.78);
-    opacity: 0.62;
-  }
-}
-
-.lost-page-shell:not(:has(.lost-item-card:hover)):has(.lost-item-card:focus-visible)
-  .lost-item-card:not(:focus-visible) {
-  filter: blur(1.5px) brightness(0.78);
-  opacity: 0.62;
 }
 
 .lost-item-image {
@@ -913,12 +869,3 @@
   }
 }
 
-
-/* Fix: never place a page-wide blur layer over Lost Items content.
-   The background photograph is already softened by its colour overlays above. */
-.lost-page-shell::after {
-  display: none !important;
-  content: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
