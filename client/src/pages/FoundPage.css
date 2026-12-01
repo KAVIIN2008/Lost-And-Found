@@ -1019,3 +1019,62 @@
   font-size: 14px;
   font-weight: 550;
 }
+
+
+/* Soft green campus collection backdrop for the Found page. */
+.site-shell.found-page-shell {
+  position: relative;
+  isolation: isolate;
+  background: #f4f4e9;
+}
+
+.found-page-shell::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: min(790px, 84vh);
+  background-image:
+    linear-gradient(
+      90deg,
+      rgb(239 246 235 / 94%) 0%,
+      rgb(239 246 235 / 78%) 32%,
+      rgb(239 246 235 / 36%) 60%,
+      rgb(239 246 235 / 10%) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(239 246 235 / 8%) 0%,
+      rgb(244 244 233 / 18%) 56%,
+      #f4f4e9 100%
+    ),
+    url('../assets/found-campus-bg.webp');
+  background-position: center top, center top, center 42%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+.found-page-content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (max-width: 720px) {
+  .found-page-shell::before {
+    height: 700px;
+    background-image:
+      linear-gradient(
+        90deg,
+        rgb(239 246 235 / 90%) 0%,
+        rgb(239 246 235 / 66%) 100%
+      ),
+      linear-gradient(
+        180deg,
+        rgb(239 246 235 / 12%) 0%,
+        #f4f4e9 100%
+      ),
+      url('../assets/found-campus-bg.webp');
+    background-position: center top, center top, 60% top;
+  }
+}
