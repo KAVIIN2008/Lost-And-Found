@@ -201,7 +201,7 @@ function Navbar() {
                       <div className="profile-popover-user">
                         <span className="profile-welcome-label">Signed in as</span>
                         <strong>{user.fullName}</strong>
-                        <span>{user.email}</span>
+                        <a href={'mailto:' + user.email}>{user.email}</a>
                         <span className="profile-role-chip">{roleLabel}</span>
                       </div>
                     </div>
