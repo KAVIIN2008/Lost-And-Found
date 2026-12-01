@@ -85,10 +85,12 @@ describe('CampusFind authentication pages', () => {
     fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'secure-password-123' } })
     fireEvent.click(screen.getByRole('button', { name: 'Login' }))
 
-    expect(await screen.findByText(student.fullName)).toBeTruthy()
+    const profileButton = await screen.findByRole('button', { name: 'Open profile menu' })
+    fireEvent.click(profileButton)
+    expect(screen.getByText(student.fullName)).toBeTruthy()
     expect(screen.getByRole('link', { name: student.email }).getAttribute('href'))
       .toBe(`mailto:${student.email}`)
-    expect(screen.getByText('STUDENT')).toBeTruthy()
+    expect(screen.getByText('Student · Campus member')).toBeTruthy()
     const loginCall = fetchMock.mock.calls.find(([url]) => url.endsWith('/api/auth/login'))
     expect(JSON.parse(loginCall[1].body)).not.toHaveProperty('role')
   })
@@ -102,10 +104,12 @@ describe('CampusFind authentication pages', () => {
     fireEvent.change(screen.getByLabelText(/Password/), { target: { value: 'faculty-password-456' } })
     fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
 
-    expect(await screen.findByText(faculty.fullName)).toBeTruthy()
+    const profileButton = await screen.findByRole('button', { name: 'Open profile menu' })
+    fireEvent.click(profileButton)
+    expect(screen.getByText(faculty.fullName)).toBeTruthy()
     expect(screen.getByRole('link', { name: faculty.email }).getAttribute('href'))
       .toBe(`mailto:${faculty.email}`)
-    expect(screen.getByText('FACULTY')).toBeTruthy()
+    expect(screen.getByText('Faculty · Campus member')).toBeTruthy()
     const registerCall = fetchMock.mock.calls.find(([url]) => url.endsWith('/api/auth/register'))
     expect(JSON.parse(registerCall[1].body).role).toBe('FACULTY')
   })
@@ -147,8 +151,11 @@ describe('CampusFind authentication pages', () => {
       </AuthProvider>,
     )
 
-    expect(await screen.findByText(faculty.fullName)).toBeTruthy()
-    expect(screen.getByText('FACULTY')).toBeTruthy()
+    const profileButton = await screen.findByRole('button', { name: 'Open profile menu' })
+    fireEvent.click(profileButton)
+    expect(screen.getByText(faculty.fullName)).toBeTruthy()
+    expect(screen.getByRole('link', { name: faculty.email })).toBeTruthy()
+    expect(screen.getByText('Faculty · Campus member')).toBeTruthy()
   })
 
   it('redirects unauthenticated visitors from protected account routes to login', async () => {
