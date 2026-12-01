@@ -830,3 +830,26 @@
     transition-duration: 0.01ms;
   }
 }
+
+
+/* Compact page typography for a cleaner, more balanced listing header. */
+.lost-page-hero h1 {
+  font-size: clamp(32px, 3.4vw, 42px);
+  letter-spacing: -1.1px;
+  line-height: 1.12;
+}
+
+.lost-filter-chip {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lost-sort-control {
+  font-size: 10px;
+}
+
+.lost-sort-control select.campus-text-control {
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 550;
+}
