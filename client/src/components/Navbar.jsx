@@ -33,7 +33,7 @@ function getInitials(fullName = '') {
 }
 
 function getFirstName(fullName = '') {
-  const firstName = fullName.trim().split(/\\s+/)[0] || 'there'
+  const firstName = fullName.trim().split(/\s+/)[0] || 'there'
   return firstName.charAt(0).toLocaleUpperCase() + firstName.slice(1)
 }
 
