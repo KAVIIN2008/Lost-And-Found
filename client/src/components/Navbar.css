@@ -462,27 +462,39 @@
 }
 
 
+
 /*
- * Keep open header panels in the header's own space. This pushes the homepage
- * down while a panel is open instead of letting it cover the hero content.
+ * Keep dropdowns anchored to the navbar without adding a large blank region.
+ * On wide screens, give the open panel its own right-hand column by narrowing
+ * the homepage content. On medium screens, soften and disable the page behind
+ * the panel so the dropdown remains easy to read without shifting the layout.
  */
-.site-header:has(.profile-popover) {
-  padding-bottom: 470px;
+.site-shell#home > main.page-width {
+  transition:
+    width 220ms ease,
+    margin 220ms ease,
+    filter 180ms ease,
+    opacity 180ms ease;
 }
 
-.site-header:has(.notification-popover) {
-  padding-bottom: 230px;
+.site-header:has(.header-popover) {
+  z-index: 30;
 }
 
-.profile-popover,
-.notification-popover {
-  max-height: min(460px, calc(100vh - 112px));
-  overflow-y: auto;
-  overscroll-behavior: contain;
+@media (min-width: 1000px) {
+  .site-shell#home:has(.profile-popover) > main.page-width,
+  .site-shell#home:has(.notification-popover) > main.page-width {
+    width: min(720px, calc(100% - 420px));
+    margin-right: auto;
+    margin-left: max(32px, calc((100% - 1120px) / 2));
+  }
 }
 
-@media (max-width: 980px) and (min-width: 721px) {
-  .site-header:has(.profile-popover) {
-    padding-bottom: 470px;
+@media (max-width: 999px) and (min-width: 721px) {
+  .site-shell#home:has(.header-popover) > main.page-width {
+    filter: blur(3px);
+    opacity: 0.34;
+    pointer-events: none;
+    user-select: none;
   }
 }
