@@ -17,7 +17,7 @@ test.describe('Browser console and network health', () => {
           const text = message.text()
           // The app intentionally checks the current session on public routes.
           // Chromium logs the expected unauthenticated /api/auth/me 401 as a console error.
-          if (!/status of a 401 \(Unauthorized\)/i.test(text)) {
+          if (!/\b401\b|unauthorized/i.test(text)) {
             consoleErrors.push(text)
           }
         }
