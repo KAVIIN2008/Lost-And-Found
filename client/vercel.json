@@ -4,6 +4,10 @@
     {
       "source": "/api/:path*",
       "destination": "https://lost-and-found-3hd0.onrender.com/api/:path*"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
