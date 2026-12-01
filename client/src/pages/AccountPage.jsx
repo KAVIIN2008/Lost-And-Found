@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/useAuth.js'
 import Navbar from '../components/Navbar.jsx'
 import UserProfileSummary from '../components/UserProfileSummary.jsx'
+import campusBg from '../assets/campus-background.jpg'
 import './AuthPages.css'
 
 function AccountPage() {
@@ -18,7 +19,7 @@ function AccountPage() {
   }
 
   return (
-    <div className="site-shell auth-page-shell">
+    <div\n      className="site-shell auth-page-shell"\n      style={{ "--campus-background": `url("${campusBg}")` }}\n    >
       <Navbar />
       <main className="auth-page-main page-width">
         <section className="auth-panel account-panel" aria-labelledby="account-heading">
