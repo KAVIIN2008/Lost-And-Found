@@ -23,6 +23,7 @@ function LostPage() {
   const [sortOrder, setSortOrder] = useState('newest')
   const [selectedItem, setSelectedItem] = useState(null)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
+  const [hoveredItemId, setHoveredItemId] = useState(null)
 
   const visibleItems = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase()
@@ -42,9 +43,26 @@ function LostPage() {
   }, [searchTerm, selectedCategory, sortOrder])
 
   const clearFilters = () => {
+    setHoveredItemId(null)
     setSearchTerm('')
     setSelectedCategory('All Items')
     setSortOrder('newest')
+  }
+
+  const activeHoveredItemId = visibleItems.some((item) => item.id === hoveredItemId)
+    ? hoveredItemId
+    : null
+
+  const handleCardPointerMove = (event, itemId) => {
+    if (event.pointerType === 'touch') return
+    const movementX = event.movementX ?? 0
+    const movementY = event.movementY ?? 0
+    if (movementX !== 0 || movementY !== 0) setHoveredItemId(itemId)
+  }
+
+  const handleSelectItem = (item) => {
+    setHoveredItemId(null)
+    setSelectedItem(item)
   }
 
   return (
@@ -79,14 +97,20 @@ function LostPage() {
               type="text"
               placeholder="Search by item name..."
               value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
+              onChange={(event) => {
+                setHoveredItemId(null)
+                setSearchTerm(event.target.value)
+              }}
             />
             {searchTerm && (
               <button
                 className="clear-search-button"
                 type="button"
                 aria-label="Clear search"
-                onClick={() => setSearchTerm('')}
+                onClick={() => {
+                  setHoveredItemId(null)
+                  setSearchTerm('')
+                }}
               >
                 <X aria-hidden="true" />
               </button>
@@ -100,7 +124,10 @@ function LostPage() {
                   type="button"
                   key={category}
                   aria-pressed={selectedCategory === category}
-                  onClick={() => setSelectedCategory(category)}
+                  onClick={() => {
+                    setHoveredItemId(null)
+                    setSelectedCategory(category)
+                  }}
                 >
                   {category}
                 </button>
@@ -120,7 +147,10 @@ function LostPage() {
               <select
                 className="campus-text-control"
                 value={sortOrder}
-                onChange={(event) => setSortOrder(event.target.value)}
+                onChange={(event) => {
+                  setHoveredItemId(null)
+                  setSortOrder(event.target.value)
+                }}
               >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -129,9 +159,26 @@ function LostPage() {
           </div>
 
           {visibleItems.length > 0 ? (
-            <div className="lost-item-grid">
+            <div
+              className={`lost-item-grid${activeHoveredItemId ? ' has-spotlight' : ''}`}
+              onPointerLeave={() => setHoveredItemId(null)}
+            >
               {visibleItems.map((item) => (
-                <LostItemCard key={item.id} item={item} onSelect={setSelectedItem} />
+                <div
+                  className={`lost-item-wrapper${activeHoveredItemId === item.id ? ' is-spotlighted' : ''}`}
+                  key={item.id}
+                  onPointerEnter={(event) => handleCardPointerMove(event, item.id)}
+                  onPointerMove={(event) => handleCardPointerMove(event, item.id)}
+                  onPointerLeave={() => setHoveredItemId(null)}
+                  onFocusCapture={() => setHoveredItemId(item.id)}
+                  onBlurCapture={(event) => {
+                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                      setHoveredItemId(null)
+                    }
+                  }}
+                >
+                  <LostItemCard item={item} onSelect={handleSelectItem} />
+                </div>
               ))}
             </div>
           ) : (
