@@ -4,6 +4,8 @@ import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 import { env } from '../config/env.js'
 import {
+  authCookieName,
+  authCookieOptions,
   clearAuthCookies,
   csrfCookieName,
   csrfCookieOptions,
@@ -49,6 +51,8 @@ function respondWithSession(response, user, statusCode, message) {
 
 export const issueCsrfToken = (request, response) => {
   const csrfToken = randomBytes(32).toString('hex')
+  // Remove the old auth-only CSRF cookie before setting the shared API cookie.
+  response.clearCookie(csrfCookieName, { ...csrfCookieOptions(), path: '/api/auth' })
   response.cookie(csrfCookieName, csrfToken, csrfCookieOptions())
   response.json({
     success: true,
