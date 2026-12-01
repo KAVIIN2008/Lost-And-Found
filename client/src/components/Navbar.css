@@ -6,6 +6,7 @@
 }
 
 .signed-in-actions {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -147,15 +148,15 @@
 }
 
 .profile-popover {
-  width: min(350px, calc(100vw - 32px));
-  padding: 17px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 15px;
 }
 
 .profile-popover-identity {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 2px 2px 15px;
+  padding: 2px 2px 10px;
 }
 
 .profile-avatar--large {
@@ -224,14 +225,14 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
-  padding: 0 0 14px;
+  padding: 0 0 11px;
   border-bottom: 1px solid #ece9e3;
 }
 
 .profile-summary-card {
   display: grid;
   min-width: 0;
-  min-height: 82px;
+  min-height: 70px;
   grid-template-columns: 24px minmax(0, 1fr);
   align-content: center;
   align-items: center;
@@ -285,7 +286,7 @@
 
 .profile-menu-links a {
   display: flex;
-  min-height: 39px;
+  min-height: 35px;
   align-items: center;
   gap: 12px;
   padding: 8px 10px;
@@ -312,11 +313,11 @@
 .profile-logout-button {
   display: flex;
   width: 100%;
-  min-height: 43px;
+  min-height: 38px;
   align-items: center;
   gap: 11px;
-  margin-top: 8px;
-  padding: 9px 10px;
+  margin-top: 6px;
+  padding: 8px 10px;
   border: 0;
   border-radius: 10px;
   color: #c33b32;
@@ -350,8 +351,12 @@
 }
 
 .notification-popover {
+  top: calc(100% + 12px);
+  right: 0;
+  left: auto;
   width: min(310px, calc(100vw - 32px));
   padding: 17px;
+  transform-origin: top right;
 }
 
 .popover-title-row {
