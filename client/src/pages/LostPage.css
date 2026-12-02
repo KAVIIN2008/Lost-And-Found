@@ -819,6 +819,18 @@
 }
 
 
+/* Soft translucent white highlight for the main Lost page heading. */
+.lost-page-hero h1 {
+  width: fit-content;
+  max-width: 100%;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgb(255 253 248 / 46%);
+  box-shadow: 0 1px 8px rgb(35 48 43 / 4%);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
 /* Compact page typography for a cleaner, more balanced listing header. */
 .lost-page-hero h1 {
   font-size: clamp(32px, 3.4vw, 42px);
