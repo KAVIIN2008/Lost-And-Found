@@ -234,13 +234,11 @@
 .lost-listing-eyebrow {
   display: table;
   margin-bottom: 6px;
-  padding: 3px 7px;
-  border-radius: 6px;
   color: #75452f;
-  background: rgb(255 253 248 / 48%);
-  box-shadow: 0 1px 8px rgb(35 48 43 / 4%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  -webkit-text-stroke: 0.35px rgb(255 253 248 / 95%);
+  text-shadow:
+    0 1px 2px rgb(255 253 248 / 95%),
+    0 2px 7px rgb(255 253 248 / 72%);
   font-size: 9px;
   font-weight: 750;
   letter-spacing: 1.2px;
@@ -250,13 +248,11 @@
 .lost-listing-heading h2 {
   width: fit-content;
   margin: 0;
-  padding: 3px 8px;
-  border-radius: 7px;
   color: var(--brand-deep-teal);
-  background: rgb(255 253 248 / 46%);
-  box-shadow: 0 1px 8px rgb(35 48 43 / 4%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  -webkit-text-stroke: 0.45px rgb(255 253 248 / 96%);
+  text-shadow:
+    0 1px 2px rgb(255 253 248 / 98%),
+    0 2px 8px rgb(255 253 248 / 78%);
   font-size: 25px;
   font-weight: 650;
   letter-spacing: -0.5px;
@@ -266,14 +262,16 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 8px;
-  border-radius: 7px;
   color: #344641;
-  background: rgb(255 253 248 / 48%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
   font-size: 11px;
   font-weight: 700;
+}
+
+.lost-sort-control > span {
+  -webkit-text-stroke: 0.35px rgb(255 253 248 / 95%);
+  text-shadow:
+    0 1px 2px rgb(255 253 248 / 95%),
+    0 2px 7px rgb(255 253 248 / 72%);
 }
 
 .lost-sort-control select {
