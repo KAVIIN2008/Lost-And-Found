@@ -1,11 +1,14 @@
 .lost-page-shell {
-  --lost-heading-font: var(--font-display);
-  --lost-body-font: var(--font-ui);
-  --lost-glass-background: rgb(255 253 248 / 76%);
-  --lost-glass-border: rgb(255 253 248 / 86%);
+  --lost-heading-font: 'Manrope', 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  --lost-body-font: 'Inter', 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
   font-family: var(--lost-body-font);
   min-height: 100vh;
   background: #f8f1e9;
+}
+
+.lost-page-shell .header-actions,
+.lost-page-shell .mobile-nav .login-button {
+  display: none;
 }
 
 .lost-page-shell h1,
@@ -18,8 +21,8 @@
 
 .lost-item-modal,
 .lost-report-modal {
-  --lost-heading-font: var(--font-display);
-  --lost-body-font: var(--font-ui);
+  --lost-heading-font: 'Manrope', 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  --lost-body-font: 'Inter', 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
   font-family: var(--lost-body-font);
 }
 
@@ -37,16 +40,13 @@
 /* Page-wide hover/focus blur is intentionally disabled on the Lost Items page. */
 
 .lost-page-content {
-  position: relative;
-  z-index: 1;
-  min-width: 0;
-  padding-top: 42px;
+  padding-top: 36px;
   padding-bottom: 76px;
 }
 
 .lost-page-hero {
   position: relative;
-  padding: 8px 0 34px;
+  padding: 0 0 28px;
 }
 
 .lost-page-eyebrow,
@@ -54,10 +54,10 @@
   display: table;
   margin-bottom: 6px;
   padding: 3px 7px;
-  border: 1px solid var(--lost-glass-border);
+  border: 1px solid rgb(255 253 248 / 58%);
   border-radius: 6px;
   color: #75452f;
-  background: var(--lost-glass-background);
+  background: rgb(255 253 248 / 42%);
   box-shadow:
     0 1px 3px rgb(35 48 43 / 5%),
     0 2px 8px rgb(255 253 248 / 24%);
@@ -74,10 +74,10 @@
   width: fit-content;
   margin: 0;
   padding: 3px 8px;
-  border: 1px solid var(--lost-glass-border);
+  border: 1px solid rgb(255 253 248 / 62%);
   border-radius: 7px;
   color: var(--brand-deep-teal);
-  background: var(--lost-glass-background);
+  background: rgb(255 253 248 / 52%);
   box-shadow:
     0 1px 3px rgb(35 48 43 / 5%),
     0 2px 9px rgb(255 253 248 / 30%);
@@ -96,14 +96,14 @@
   align-items: center;
   gap: 8px;
   padding: 5px 8px;
-  border: 1px solid var(--lost-glass-border);
+  border: 1px solid rgb(255 253 248 / 52%);
   border-radius: 7px;
   color: #344641;
-  background: var(--lost-glass-background);
+  background: rgb(255 253 248 / 44%);
   box-shadow: 0 1px 7px rgb(35 48 43 / 4%);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .lost-sort-control select {
-  min-height: 44px;
+  min-height: 38px;
   padding: 0 30px 0 11px;
   cursor: pointer;
 }
@@ -151,7 +151,7 @@
 .lost-item-card:hover,
 .lost-item-card:focus-visible {
   z-index: 11;
-  transform: translateY(-2px);
+  transform: translateY(-3px) scale(1.04);
   filter: none;
   opacity: 1;
   box-shadow: 0 18px 34px rgb(39 52 47 / 20%);
@@ -654,7 +654,30 @@
 }
 
 
+/* Compact listing control typography. */
+.lost-filter-chip {
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.lost-sort-control {
+  font-size: 10px;
+}
+
+.lost-sort-control select.campus-text-control {
+  min-height: 36px;
+  font-size: 14px;
+  font-weight: 550;
+}
+
+
 /* Autumn campus backdrop: keep the existing Lost page controls and listings on top. */
+.lost-page-shell {
+  position: relative;
+  isolation: isolate;
+  background: #f8f1e9;
+}
+
 .site-shell.lost-page-shell::before {
   position: fixed;
   z-index: -1;
@@ -674,6 +697,11 @@
   background-repeat: no-repeat;
   content: '';
   pointer-events: none;
+}
+
+.lost-page-content {
+  position: relative;
+  z-index: 1;
 }
 
 @media (max-width: 720px) {
@@ -748,26 +776,18 @@
   isolation: isolate;
   width: fit-content;
   max-width: 100%;
-  margin: 18px 0 0;
-  color: #173c43;
-  font-family: var(--lost-heading-font);
-  font-size: clamp(38px, 4vw, 52px);
-  font-weight: 800;
-  letter-spacing: -1.8px;
-  line-height: 1.08;
-  text-shadow: 0 1px 3px rgb(255 253 248 / 76%);
-  text-wrap: balance;
+  padding-inline: 5px;
 }
 
 .lost-page-hero h1::before {
   position: absolute;
   z-index: -1;
   top: 48%;
-  right: 0;
-  left: 0;
+  right: -7px;
+  left: -8px;
   height: 0.72em;
   transform: translateY(-50%) rotate(-1.2deg);
-  background: rgb(255 253 248 / 88%);
+  background: rgb(255 253 248 / 82%);
   clip-path: polygon(
     1% 29%, 5% 19%, 13% 23%, 20% 12%, 31% 18%,
     42% 9%, 53% 17%, 65% 11%, 76% 19%, 87% 12%,
@@ -778,18 +798,39 @@
   pointer-events: none;
 }
 
+/* Use the shared CampusFind typography tokens on the Lost route. */
+.lost-page-shell {
+  --lost-heading-font: var(--font-display);
+  --lost-body-font: var(--font-ui);
+}
+
+
+/* Lost page control styling: restore clear hierarchy over the campus photograph. */
+.lost-page-hero h1 {
+  margin: 12px 0 0;
+  color: #173c43;
+  font-family: var(--lost-heading-font);
+  font-size: clamp(38px, 4vw, 52px);
+  font-weight: 800;
+  letter-spacing: -1.8px;
+  line-height: 1.08;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgb(255 253 248 / 55%);
+}
+
 .lost-page-intro {
   width: fit-content;
   max-width: min(620px, 100%);
-  margin: 18px 0 0;
+  margin: 12px 0 0;
   padding: 9px 14px;
-  border: 1px solid var(--lost-glass-border);
+  border: 1px solid rgb(255 253 248 / 72%);
   border-radius: 11px;
   color: #263f3d;
-  background: var(--lost-glass-background);
+  background: rgb(255 253 248 / 76%);
   box-shadow: 0 5px 18px rgb(27 59 63 / 7%);
   font-size: 14px;
   line-height: 1.6;
+  white-space: nowrap;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
 }
@@ -825,12 +866,6 @@
   box-shadow: 0 10px 22px rgb(23 60 67 / 22%);
 }
 
-.report-lost-button:active {
-  transform: translateY(0);
-  background: #0c272c;
-  box-shadow: 0 3px 9px rgb(23 60 67 / 18%);
-}
-
 .report-lost-button:focus-visible,
 .lost-filter-chip:focus-visible,
 .clear-search-button:focus-visible {
@@ -841,12 +876,13 @@
 .lost-search-section {
   display: grid;
   gap: 13px;
-  max-width: 900px;
-  margin: 2px 0 28px;
+  width: 100%;
+  max-width: none;
+  margin: 0 0 30px;
   padding: 17px;
-  border: 1px solid var(--lost-glass-border);
+  border: 1px solid rgb(255 253 248 / 78%);
   border-radius: 16px;
-  background: var(--lost-glass-background);
+  background: rgb(255 253 248 / 76%);
   box-shadow: 0 10px 28px rgb(27 59 63 / 8%);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
@@ -896,8 +932,8 @@
 
 .clear-search-button {
   display: grid;
-  width: 44px;
-  height: 44px;
+  width: 30px;
+  height: 30px;
   flex: 0 0 auto;
   place-items: center;
   border: 0;
@@ -928,7 +964,7 @@
 }
 
 .lost-filter-chip {
-  min-height: 40px;
+  min-height: 35px;
   padding: 0 13px;
   border: 1px solid #d8d9cf;
   border-radius: 999px;
@@ -946,10 +982,6 @@
   background: #f1f4ed;
 }
 
-.lost-filter-chip:active {
-  background: #e7eee8;
-}
-
 .lost-filter-chip.is-selected {
   border-color: #173c43;
   color: #fffdf8;
@@ -961,7 +993,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 18px;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 
 .lost-listing-heading > div {
@@ -975,7 +1007,7 @@
 
 @media (max-width: 720px) {
   .lost-page-content {
-    padding-top: 30px;
+    padding-top: 28px;
   }
 
   .lost-page-hero h1 {
@@ -998,10 +1030,6 @@
     flex-wrap: nowrap;
   }
 
-  .lost-filter-chip {
-    min-height: 44px;
-  }
-
   .lost-listing-heading {
     align-items: flex-start;
   }
@@ -1010,6 +1038,10 @@
 @media (max-width: 520px) {
   .lost-page-hero h1 {
     font-size: clamp(32px, 9vw, 39px);
+  }
+
+  .lost-page-intro {
+    white-space: normal;
   }
 
   .lost-listing-heading {
@@ -1022,21 +1054,5 @@
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-  }
-}
-
-@media (max-width: 350px) {
-  .lost-page-hero h1::before {
-    display: none;
-  }
-
-  .lost-page-title-highlight {
-    text-decoration: underline;
-    text-decoration-color: rgb(255 253 248 / 82%);
-    text-decoration-thickness: 0.4em;
-    text-underline-offset: -0.28em;
-    text-decoration-skip-ink: none;
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
   }
 }
