@@ -1078,3 +1078,33 @@
     background-position: center top, center top, 60% top;
   }
 }
+
+
+/* Match the hand-painted heading highlight used on the Lost page. */
+.found-page-hero h1 {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  width: fit-content;
+  max-width: 100%;
+  padding-inline: 5px;
+}
+
+.found-page-hero h1::before {
+  position: absolute;
+  z-index: -1;
+  top: 48%;
+  right: -7px;
+  left: -8px;
+  height: 0.72em;
+  transform: translateY(-50%) rotate(-1.2deg);
+  background: rgb(255 253 248 / 82%);
+  clip-path: polygon(
+    1% 29%, 5% 19%, 13% 23%, 20% 12%, 31% 18%,
+    42% 9%, 53% 17%, 65% 11%, 76% 19%, 87% 12%,
+    98% 24%, 96% 69%, 89% 76%, 78% 70%, 66% 82%,
+    54% 73%, 43% 81%, 31% 72%, 19% 79%, 9% 68%, 3% 73%
+  );
+  content: '';
+  pointer-events: none;
+}
