@@ -1018,3 +1018,119 @@
     animation-iteration-count: 1 !important;
   }
 }
+
+
+/* Home page visual refinement — preserve the existing content and interactions. */
+#home.site-shell {
+  --home-heading-font: var(--font-display);
+  --home-body-font: var(--font-ui);
+}
+
+#home .hero-section {
+  padding-top: clamp(82px, 9vw, 112px);
+  padding-bottom: clamp(62px, 7vw, 86px);
+}
+
+#home .hero-title {
+  max-width: 1080px;
+  font-size: clamp(40px, 5.2vw, 60px);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  text-shadow: 0 2px 14px rgb(248 240 233 / 82%);
+}
+
+#home .hero-copy {
+  margin-top: 24px;
+  padding: 11px 19px;
+  border: 1px solid rgb(255 253 248 / 72%);
+  border-radius: 14px;
+  background: rgb(255 253 248 / 72%);
+  box-shadow: 0 8px 28px rgb(27 59 63 / 7%);
+  font-size: 14px;
+  font-weight: 500;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+#home .trust-strip {
+  padding: 20px 24px;
+  border-color: rgb(255 253 248 / 70%);
+  border-radius: 18px;
+  background: rgb(255 253 248 / 58%);
+  box-shadow: 0 12px 34px rgb(27 59 63 / 6%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+#home .trust-item {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#home .action-section {
+  padding-top: 48px;
+}
+
+#home .section-kicker {
+  border: 1px solid rgb(255 253 248 / 70%);
+  border-radius: 999px;
+  background: rgb(255 253 248 / 78%);
+  box-shadow: 0 5px 18px rgb(27 59 63 / 5%);
+}
+
+#home .action-card {
+  min-height: 280px;
+  padding: 32px 34px 30px;
+  border-radius: 24px;
+  box-shadow: 0 12px 34px rgb(27 59 63 / 7%);
+}
+
+#home .action-card--lost {
+  background: linear-gradient(145deg, #fbe8de 0%, #f7dfd1 100%);
+}
+
+#home .action-card--found {
+  background: linear-gradient(145deg, #eef0e4 0%, #e3eadb 100%);
+}
+
+#home .action-card h2 {
+  font-size: clamp(26px, 2.4vw, 30px);
+  font-weight: 750;
+  letter-spacing: -0.045em;
+}
+
+#home .action-card p {
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+#home .card-link {
+  min-height: 42px;
+  padding-inline: 17px;
+  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  #home .hero-section {
+    padding-top: 62px;
+    padding-bottom: 42px;
+  }
+
+  #home .hero-title {
+    font-size: clamp(35px, 8vw, 46px);
+    letter-spacing: -0.045em;
+  }
+
+  #home .trust-strip {
+    padding: 14px 10px;
+  }
+
+  #home .action-card {
+    min-height: 250px;
+    padding: 26px 23px 23px;
+    border-radius: 20px;
+  }
+}
