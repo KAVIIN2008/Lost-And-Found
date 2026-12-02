@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
 :root {
   font-family: 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
   color: #173c43;
@@ -154,4 +156,84 @@ a:focus-visible {
 ::selection {
   color: #fff;
   background: #52695d;
+}
+
+
+/* CampusFind shared visual foundation — applied consistently across every route. */
+:root {
+  --font-ui: 'DM Sans', 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+  --font-display: 'DM Sans', 'Avenir Next', Avenir, 'Segoe UI', sans-serif;
+}
+
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: var(--font-ui);
+}
+
+.site-shell,
+.site-shell :where(button, input, textarea, select, label, a) {
+  font-family: var(--font-ui);
+}
+
+.site-shell :where(h1, h2, h3, h4) {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+.site-shell :where(p, li) {
+  font-family: var(--font-ui);
+}
+
+.site-header {
+  background: rgb(255 253 248 / 76%);
+  border-bottom-color: rgb(27 59 63 / 9%);
+  box-shadow: 0 4px 24px rgb(27 59 63 / 4%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.navbar {
+  min-height: 76px;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.desktop-nav a,
+.mobile-nav a {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 650;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.desktop-nav a:hover,
+.mobile-nav a:hover {
+  transform: translateY(-1px);
+}
+
+.login-button,
+.nav-register-link,
+.nav-account-actions a,
+.nav-account-actions button {
+  font-family: var(--font-ui);
+  font-weight: 700;
+}
+
+.campus-text-control {
+  font-family: var(--font-ui);
+}
+
+@media (max-width: 720px) {
+  .navbar {
+    min-height: 70px;
+  }
 }
