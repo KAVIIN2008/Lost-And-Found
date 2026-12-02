@@ -45,7 +45,8 @@ Environment values are documented in `server/.env.example`:
 
 - `NODE_ENV`
 - `PORT`
-- `CLIENT_URL`
+- `CLIENT_URL` — primary frontend origin
+- `CLIENT_URLS` — optional comma-separated additional trusted frontend origins for approved Vercel previews or other frontends
 - `MONGODB_URI`
 - `JWT_SECRET`
 - `JWT_EXPIRES_IN`
