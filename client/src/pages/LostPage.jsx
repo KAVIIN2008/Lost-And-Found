@@ -84,7 +84,6 @@ function LostPage() {
               placeholder="Search by item name..."
               value={searchTerm}
               onChange={(event) => {
-                setHoveredItemId(null)
                 setSearchTerm(event.target.value)
               }}
             />
@@ -94,7 +93,6 @@ function LostPage() {
                 type="button"
                 aria-label="Clear search"
                 onClick={() => {
-                  setHoveredItemId(null)
                   setSearchTerm('')
                 }}
               >
@@ -111,7 +109,6 @@ function LostPage() {
                   key={category}
                   aria-pressed={selectedCategory === category}
                   onClick={() => {
-                    setHoveredItemId(null)
                     setSelectedCategory(category)
                   }}
                 >
@@ -134,7 +131,6 @@ function LostPage() {
                 className="campus-text-control"
                 value={sortOrder}
                 onChange={(event) => {
-                  setHoveredItemId(null)
                   setSortOrder(event.target.value)
                 }}
               >
