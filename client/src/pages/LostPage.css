@@ -826,10 +826,10 @@
   background-image:
     linear-gradient(
       90deg,
-      rgb(250 239 229 / 91%) 0%,
-      rgb(250 239 229 / 78%) 30%,
-      rgb(250 239 229 / 39%) 58%,
-      rgb(250 239 229 / 12%) 100%
+      rgb(250 239 229 / 72%) 0%,
+      rgb(250 239 229 / 56%) 30%,
+      rgb(250 239 229 / 28%) 58%,
+      rgb(250 239 229 / 8%) 100%
     ),
     linear-gradient(
       180deg,
@@ -856,8 +856,8 @@
     background-image:
       linear-gradient(
         90deg,
-        rgb(250 239 229 / 88%) 0%,
-        rgb(250 239 229 / 72%) 100%
+        rgb(250 239 229 / 72%) 0%,
+        rgb(250 239 229 / 54%) 100%
       ),
       linear-gradient(
         180deg,
