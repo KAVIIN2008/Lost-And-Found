@@ -3,15 +3,10 @@ import FeatureStrip from '../components/FeatureStrip.jsx'
 import HeroSection from '../components/HeroSection.jsx'
 import LostFoundCards from '../components/LostFoundCards.jsx'
 import Navbar from '../components/Navbar.jsx'
-import campusBg from '../assets/campus-background.jpg'
 
 function LandingPage() {
   return (
-    <div
-      className="site-shell"
-      id="home"
-      style={{ '--campus-background': `url("${campusBg}")` }}
-    >
+    <div className="site-shell" id="home">
       <Navbar />
       <main className="page-width">
         <HeroSection />

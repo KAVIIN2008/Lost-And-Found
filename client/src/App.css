@@ -22,8 +22,8 @@
       rgb(248 240 233 / 18%) 45%,
       rgb(248 240 233 / 18%) 100%
     ),
-    var(--campus-background);
-  background-position: center;
+    url('./assets/campus-background.jpg');
+  background-position: center, center 42%;
   background-size: cover;
   background-repeat: no-repeat;
   content: '';

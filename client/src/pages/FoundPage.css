@@ -1047,7 +1047,7 @@
       rgb(244 244 233 / 18%) 56%,
       #f4f4e9 100%
     ),
-    url('../assets/found-campus-bg.webp');
+    url('../assets/campus-background.jpg');
   background-position: center top, center top, center 42%;
   background-size: cover;
   background-repeat: no-repeat;
@@ -1074,7 +1074,7 @@
         rgb(239 246 235 / 12%) 0%,
         #f4f4e9 100%
       ),
-      url('../assets/found-campus-bg.webp');
+      url('../assets/campus-background.jpg');
     background-position: center top, center top, 60% top;
   }
 }
