@@ -797,3 +797,9 @@
     gap: 8px 12px;
   }
 }
+
+/* Use the shared CampusFind typography tokens on authentication and account routes. */
+.auth-page-shell {
+  --auth-heading-font: var(--font-display);
+  --auth-body-font: var(--font-ui);
+}
