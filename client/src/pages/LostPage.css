@@ -803,3 +803,9 @@
   content: '';
   pointer-events: none;
 }
+
+/* Use the shared CampusFind typography tokens on the Lost route. */
+.lost-page-shell {
+  --lost-heading-font: var(--font-display);
+  --lost-body-font: var(--font-ui);
+}
