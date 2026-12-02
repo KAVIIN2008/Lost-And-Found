@@ -71,7 +71,9 @@ function LostPage() {
       <main className="lost-page-content page-width">
         <header className="lost-page-hero">
           <p className="lost-page-eyebrow">Lost Items</p>
-          <h1>Find what you&apos;ve lost.</h1>
+          <h1>
+            <span className="lost-page-title-highlight">Find what you&apos;ve lost.</span>
+          </h1>
           <p className="lost-page-intro">
             Search reported items and reconnect with what belongs to you.
           </p>
