@@ -14,7 +14,7 @@ app.disable('x-powered-by')
 app.use(helmet())
 app.use(cors({
   origin(origin, callback) {
-    if (!origin || origin === env.clientUrl) {
+    if (!origin || env.clientOrigins.includes(origin)) {
       callback(null, true)
       return
     }
