@@ -15,9 +15,9 @@ const parsedEnvironment = environmentSchema.safeParse(process.env)
 
 if (!parsedEnvironment.success) {
   const details = parsedEnvironment.error.issues
-    .map(({ path, message }) => \`\${path.join('.')}: \${message}\`)
+    .map(({ path, message }) => path.join('.') + ': ' + message)
     .join('; ')
-  throw new Error(\`Invalid server environment: \${details}\`)
+  throw new Error('Invalid server environment: ' + details)
 }
 
 export const env = {
