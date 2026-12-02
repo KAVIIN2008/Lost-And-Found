@@ -828,18 +828,17 @@
 }
 
 .site-shell.lost-page-shell::before {
-  position: absolute;
+  position: fixed;
   z-index: -1;
-  inset: 0 0 auto;
-  height: min(1200px, 130vh);
+  inset: 0;
+  height: 100vh;
   background-image:
     linear-gradient(
       180deg,
       rgb(248 241 233 / 3%) 0%,
-      rgb(248 241 233 / 3%) 70%,
-      rgb(248 241 233 / 14%) 84%,
-      rgb(248 241 233 / 58%) 94%,
-      #f8f1e9 100%
+      rgb(248 241 233 / 3%) 88%,
+      rgb(248 241 233 / 12%) 96%,
+      rgb(248 241 233 / 24%) 100%
     ),
     url('../assets/campus-background.jpg');
   background-position: center top, center 42%;
@@ -856,14 +855,13 @@
 
 @media (max-width: 720px) {
   .site-shell.lost-page-shell::before {
-    height: 980px;
+    height: 100vh;
     background-image:
       linear-gradient(
         180deg,
         rgb(248 241 233 / 5%) 0%,
-        rgb(248 241 233 / 5%) 70%,
-        rgb(248 241 233 / 18%) 88%,
-        #f8f1e9 100%
+        rgb(248 241 233 / 5%) 90%,
+        rgb(248 241 233 / 20%) 100%
       ),
       url('../assets/campus-background.jpg');
     background-position: center top, 57% top;
