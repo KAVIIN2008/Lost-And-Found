@@ -826,15 +826,15 @@
   background-image:
     linear-gradient(
       90deg,
-      rgb(250 239 229 / 72%) 0%,
-      rgb(250 239 229 / 56%) 30%,
-      rgb(250 239 229 / 28%) 58%,
-      rgb(250 239 229 / 8%) 100%
+      rgb(250 239 229 / 32%) 0%,
+      rgb(250 239 229 / 22%) 30%,
+      rgb(250 239 229 / 12%) 58%,
+      rgb(250 239 229 / 6%) 100%
     ),
     linear-gradient(
       180deg,
-      rgb(250 239 229 / 10%) 0%,
-      rgb(250 239 229 / 14%) 54%,
+      rgb(250 239 229 / 4%) 0%,
+      rgb(250 239 229 / 8%) 62%,
       #f8f1e9 100%
     ),
     url('../assets/campus-background.jpg');
@@ -856,12 +856,12 @@
     background-image:
       linear-gradient(
         90deg,
-        rgb(250 239 229 / 72%) 0%,
-        rgb(250 239 229 / 54%) 100%
+        rgb(250 239 229 / 34%) 0%,
+        rgb(250 239 229 / 24%) 100%
       ),
       linear-gradient(
         180deg,
-        rgb(250 239 229 / 12%) 0%,
+        rgb(250 239 229 / 5%) 0%,
         #f8f1e9 100%
       ),
       url('../assets/campus-background.jpg');
