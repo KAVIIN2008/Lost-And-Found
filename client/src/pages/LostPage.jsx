@@ -23,7 +23,6 @@ function LostPage() {
   const [sortOrder, setSortOrder] = useState('newest')
   const [selectedItem, setSelectedItem] = useState(null)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
-  const [hoveredItemId, setHoveredItemId] = useState(null)
 
   const visibleItems = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase()
@@ -43,25 +42,12 @@ function LostPage() {
   }, [searchTerm, selectedCategory, sortOrder])
 
   const clearFilters = () => {
-    setHoveredItemId(null)
     setSearchTerm('')
     setSelectedCategory('All Items')
     setSortOrder('newest')
   }
 
-  const activeHoveredItemId = visibleItems.some((item) => item.id === hoveredItemId)
-    ? hoveredItemId
-    : null
-
-  const handleCardPointerMove = (event, itemId) => {
-    if (event.pointerType === 'touch') return
-    const movementX = event.movementX ?? 0
-    const movementY = event.movementY ?? 0
-    if (movementX !== 0 || movementY !== 0) setHoveredItemId(itemId)
-  }
-
   const handleSelectItem = (item) => {
-    setHoveredItemId(null)
     setSelectedItem(item)
   }
 
@@ -159,24 +145,9 @@ function LostPage() {
           </div>
 
           {visibleItems.length > 0 ? (
-            <div
-              className={`lost-item-grid${activeHoveredItemId ? ' has-spotlight' : ''}`}
-              onPointerLeave={() => setHoveredItemId(null)}
-            >
+            <div className="lost-item-grid">
               {visibleItems.map((item) => (
-                <div
-                  className={`lost-item-wrapper${activeHoveredItemId === item.id ? ' is-spotlighted' : ''}`}
-                  key={item.id}
-                  onPointerEnter={(event) => handleCardPointerMove(event, item.id)}
-                  onPointerMove={(event) => handleCardPointerMove(event, item.id)}
-                  onPointerLeave={() => setHoveredItemId(null)}
-                  onFocusCapture={() => setHoveredItemId(item.id)}
-                  onBlurCapture={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) {
-                      setHoveredItemId(null)
-                    }
-                  }}
-                >
+                <div className="lost-item-wrapper" key={item.id}>
                   <LostItemCard item={item} onSelect={handleSelectItem} />
                 </div>
               ))}
