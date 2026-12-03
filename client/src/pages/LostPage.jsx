@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
 import LostItemDetailsModal from '../components/LostItemDetailsModal.jsx'
 import ModalDialog from '../components/ModalDialog.jsx'
+import campusBg from '../assets/campus-background.jpg'
 import { lostItems } from '../data/lostItems.js'
 import './LostPage.css'
 
@@ -66,23 +67,31 @@ function LostPage() {
   }
 
   return (
-    <div className="site-shell lost-page-shell">
+    <div
+      className="site-shell lost-page-shell"
+      style={{ '--campus-background': `url("${campusBg}")` }}
+    >
       <Navbar />
       <main className="lost-page-content page-width">
         <header className="lost-page-hero">
-          <p className="lost-page-eyebrow">Lost Items</p>
-          <h1>Find what you&apos;ve lost.</h1>
-          <p className="lost-page-intro">
-            Search reported items and reconnect with what belongs to you.
-          </p>
-          <button
-            className="report-lost-button"
-            type="button"
-            onClick={() => setIsReportModalOpen(true)}
-          >
-            <Plus aria-hidden="true" />
-            Report Lost Item
-          </button>
+          <div className="lost-hero-copy">
+            <p className="lost-page-eyebrow">Lost &amp; Found · Campus community</p>
+            <h1>Find what you&apos;ve lost.</h1>
+            <p className="lost-page-intro">
+              Search reported items and reconnect with what belongs to you.
+            </p>
+          </div>
+          <div className="lost-hero-action">
+            <span>Something missing?</span>
+            <button
+              className="report-lost-button"
+              type="button"
+              onClick={() => setIsReportModalOpen(true)}
+            >
+              <Plus aria-hidden="true" />
+              Report Lost Item
+            </button>
+          </div>
         </header>
 
         <section className="lost-search-section" aria-label="Search lost items">

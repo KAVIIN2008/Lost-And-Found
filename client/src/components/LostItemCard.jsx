@@ -1,4 +1,9 @@
+import { useState } from 'react'
+import { ImageOff } from 'lucide-react'
+
 function LostItemCard({ item, onSelect, status = 'Lost', variant = 'lost' }) {
+  const [imageFailed, setImageFailed] = useState(false)
+
   return (
     <button
       className={`lost-item-card${variant === 'found' ? ' found-item-card' : ''}`}
@@ -6,12 +11,20 @@ function LostItemCard({ item, onSelect, status = 'Lost', variant = 'lost' }) {
       onClick={() => onSelect(item)}
       aria-label={`View details for ${item.name}`}
     >
-      <img
-        className="lost-item-image"
-        src={item.image}
-        alt={item.imageAlt}
-        loading="lazy"
-      />
+      {variant === 'found' || !imageFailed ? (
+        <img
+          className="lost-item-image"
+          src={item.image}
+          alt={item.imageAlt}
+          loading="lazy"
+          onError={variant === 'lost' ? () => setImageFailed(true) : undefined}
+        />
+      ) : (
+        <span className="lost-item-image-fallback" aria-label="Item image unavailable">
+          <ImageOff aria-hidden="true" />
+          <span>Image unavailable</span>
+        </span>
+      )}
       <span className="lost-item-card-content">
         <span className="lost-item-card-heading">
           <span className="lost-item-name">{item.name}</span>
