@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Camera, Search, X } from 'lucide-react'
+import campusBg from '../assets/campus-background.jpg'
 import FoundReportModal from '../components/FoundReportModal.jsx'
 import FoundItemDetailsModal from '../components/FoundItemDetailsModal.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
@@ -23,7 +24,6 @@ function FoundPage() {
   const [sortOrder, setSortOrder] = useState('newest')
   const [selectedItem, setSelectedItem] = useState(null)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
-  const [hoveredItemId, setHoveredItemId] = useState(null)
 
   const visibleItems = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase()
@@ -43,51 +43,37 @@ function FoundPage() {
   }, [searchTerm, selectedCategory, sortOrder])
 
   const clearFilters = () => {
-    setHoveredItemId(null)
     setSearchTerm('')
     setSelectedCategory('All Items')
     setSortOrder('newest')
   }
 
-  const handleSelectItem = (item) => {
-    setHoveredItemId(null)
-    setSelectedItem(item)
-  }
-
-  const handleCardPointerMove = (event, itemId) => {
-    if (event.pointerType === 'touch') return
-    const movementX = event.movementX ?? 0
-    const movementY = event.movementY ?? 0
-    if (movementX !== 0 || movementY !== 0) setHoveredItemId(itemId)
-  }
-
-  const activeHoveredItemId = visibleItems.some((item) => item.id === hoveredItemId)
-    ? hoveredItemId
-    : null
-
   return (
-    <div className="site-shell found-page-shell">
+    <div
+      className="site-shell found-page-shell"
+      style={{ '--campus-background': `url("${campusBg}")` }}
+    >
       <Navbar />
       <main className="found-page-content page-width">
         <header className="found-page-hero">
-          <p className="found-page-eyebrow">Found Items</p>
-          <div className="found-page-title-row">
+          <div className="found-hero-copy">
+            <p className="found-page-eyebrow">Found &amp; Found · Campus community</p>
             <h1>Someone found something.</h1>
+            <p className="found-page-intro">
+              Browse items found around your campus and help reconnect them with their owners.
+            </p>
+          </div>
+          <div className="found-hero-action">
+            <span>Found something?</span>
             <button
               className="found-report-trigger"
               type="button"
-              onClick={() => {
-                setHoveredItemId(null)
-                setIsReportModalOpen(true)
-              }}
+              onClick={() => setIsReportModalOpen(true)}
             >
               <Camera aria-hidden="true" />
               Report Found Item
             </button>
           </div>
-          <p className="found-page-intro">
-            Browse items found around your campus and reclaim what belongs to you.
-          </p>
         </header>
 
         <section className="found-search-section" aria-label="Search found items">
@@ -102,20 +88,14 @@ function FoundPage() {
               type="text"
               placeholder="Search found items..."
               value={searchTerm}
-              onChange={(event) => {
-                setHoveredItemId(null)
-                setSearchTerm(event.target.value)
-              }}
+              onChange={(event) => setSearchTerm(event.target.value)}
             />
             {searchTerm && (
               <button
                 className="found-clear-search"
                 type="button"
                 aria-label="Clear search"
-                onClick={() => {
-                  setHoveredItemId(null)
-                  setSearchTerm('')
-                }}
+                onClick={() => setSearchTerm('')}
               >
                 <X aria-hidden="true" />
               </button>
@@ -129,10 +109,7 @@ function FoundPage() {
                   type="button"
                   key={category}
                   aria-pressed={selectedCategory === category}
-                  onClick={() => {
-                    setHoveredItemId(null)
-                    setSelectedCategory(category)
-                  }}
+                  onClick={() => setSelectedCategory(category)}
                 >
                   {category}
                 </button>
@@ -152,10 +129,7 @@ function FoundPage() {
               <select
                 className="campus-text-control"
                 value={sortOrder}
-                onChange={(event) => {
-                  setHoveredItemId(null)
-                  setSortOrder(event.target.value)
-                }}
+                onChange={(event) => setSortOrder(event.target.value)}
               >
                 <option value="newest">Newest First</option>
                 <option value="oldest">Oldest First</option>
@@ -164,27 +138,12 @@ function FoundPage() {
           </div>
 
           {visibleItems.length > 0 ? (
-            <div
-              className={`found-item-grid${activeHoveredItemId ? ' has-spotlight' : ''}`}
-              onPointerLeave={() => setHoveredItemId(null)}
-            >
+            <div className="found-item-grid">
               {visibleItems.map((item) => (
-                <div
-                  className={`found-item-wrapper${activeHoveredItemId === item.id ? ' is-spotlighted' : ''}`}
-                  key={item.id}
-                  onPointerEnter={(event) => handleCardPointerMove(event, item.id)}
-                  onPointerMove={(event) => handleCardPointerMove(event, item.id)}
-                  onPointerLeave={() => setHoveredItemId(null)}
-                  onFocusCapture={() => setHoveredItemId(item.id)}
-                  onBlurCapture={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) {
-                      setHoveredItemId(null)
-                    }
-                  }}
-                >
+                <div className="found-item-wrapper" key={item.id}>
                   <LostItemCard
                     item={item}
-                    onSelect={handleSelectItem}
+                    onSelect={setSelectedItem}
                     status="Found"
                     variant="found"
                   />
@@ -205,10 +164,7 @@ function FoundPage() {
       {selectedItem && (
         <FoundItemDetailsModal
           item={selectedItem}
-          onClose={() => {
-            setHoveredItemId(null)
-            setSelectedItem(null)
-          }}
+          onClose={() => setSelectedItem(null)}
         />
       )}
       {isReportModalOpen && (
