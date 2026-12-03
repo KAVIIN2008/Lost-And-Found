@@ -1597,3 +1597,11 @@
     letter-spacing: -0.035em;
   }
 }
+
+/* Match the Recently Found heading to the Lost page listing typography. */
+.found-page-shell .found-listing-heading h2 {
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+}
