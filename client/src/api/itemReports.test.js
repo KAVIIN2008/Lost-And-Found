@@ -1,0 +1,49 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { getFoundItems, getLostItems, getPublicItemReports } from './itemReports.js'
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('public item report API', () => {
+  it('requests public Lost reports with server-side filters and credentials', async () => {
+    const payload = { reports: [], pagination: { page: 2, limit: 12, total: 20, totalPages: 2 } }
+    const fetchMock = vi.fn(async () => Response.json({ success: true, data: payload }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    const result = await getLostItems({ search: ' blue bag ', category: 'Bags', sort: 'oldest', page: 2 })
+
+    expect(result).toEqual(payload)
+    const [url, options] = fetchMock.mock.calls[0]
+    const requestUrl = new URL(url, 'http://localhost')
+    expect(requestUrl.pathname).toBe('/api/items')
+    expect(Object.fromEntries(requestUrl.searchParams)).toEqual({
+      type: 'LOST', search: 'blue bag', category: 'Bags', sort: 'oldest', page: '2', limit: '12',
+    })
+    expect(options.credentials).toBe('include')
+    expect(options.method).toBe('GET')
+  })
+
+  it('requests public Found reports and omits the all-categories placeholder', async () => {
+    const fetchMock = vi.fn(async () => Response.json({
+      success: true,
+      data: { reports: [], pagination: { page: 1, limit: 12, total: 0, totalPages: 0 } },
+    }))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await getFoundItems({ category: 'All Items' })
+
+    const requestUrl = new URL(fetchMock.mock.calls[0][0], 'http://localhost')
+    expect(requestUrl.searchParams.get('type')).toBe('FOUND')
+    expect(requestUrl.searchParams.has('category')).toBe(false)
+  })
+
+  it('reports HTTP errors and malformed successful listing payloads clearly', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(
+      { success: false, message: 'Listing unavailable.' },
+      { status: 503 },
+    )))
+    await expect(getPublicItemReports({ type: 'LOST' })).rejects.toThrow('Listing unavailable.')
+
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json({ success: true, data: {} })))
+    await expect(getPublicItemReports({ type: 'FOUND' })).rejects.toThrow('response was incomplete')
+  })
+})

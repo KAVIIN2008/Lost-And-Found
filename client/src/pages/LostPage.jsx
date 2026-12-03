@@ -1,11 +1,12 @@
-import { useMemo, useState } from 'react'
+
+import { useState } from 'react'
 import { Plus, Search, X } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
 import LostItemDetailsModal from '../components/LostItemDetailsModal.jsx'
 import ModalDialog from '../components/ModalDialog.jsx'
 import campusBg from '../assets/campus-background.jpg'
-import { lostItems } from '../data/lostItems.js'
+import { usePublicItemReports } from '../hooks/usePublicItemReports.js'
 import './LostPage.css'
 
 const categories = [
@@ -22,43 +23,44 @@ function LostPage() {
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All Items')
   const [sortOrder, setSortOrder] = useState('newest')
+  const [page, setPage] = useState(1)
   const [selectedItem, setSelectedItem] = useState(null)
   const [isReportModalOpen, setIsReportModalOpen] = useState(false)
   const [hoveredItemId, setHoveredItemId] = useState(null)
 
-  const visibleItems = useMemo(() => {
-    const query = searchTerm.trim().toLocaleLowerCase()
-    return lostItems
-      .filter((item) => {
-        const matchesSearch = !query
-          || item.name.toLocaleLowerCase().includes(query)
-          || item.description.toLocaleLowerCase().includes(query)
-        const matchesCategory = selectedCategory === 'All Items'
-          || item.category === selectedCategory
-        return matchesSearch && matchesCategory
-      })
-      .sort((first, second) => {
-        const dateDifference = Date.parse(first.reportedAt) - Date.parse(second.reportedAt)
-        return sortOrder === 'newest' ? -dateDifference : dateDifference
-      })
-  }, [searchTerm, selectedCategory, sortOrder])
+  const {
+    reports: visibleItems,
+    pagination,
+    isLoading,
+    error,
+    retry,
+  } = usePublicItemReports('LOST', {
+    search: searchTerm,
+    category: selectedCategory,
+    sort: sortOrder,
+    page,
+    limit: 12,
+  })
 
   const clearFilters = () => {
     setHoveredItemId(null)
     setSearchTerm('')
     setSelectedCategory('All Items')
     setSortOrder('newest')
+    setPage(1)
   }
 
-  const activeHoveredItemId = visibleItems.some((item) => item.id === hoveredItemId)
+  const activeHoveredItemId = visibleItems.some(
+    (item) => item.id === hoveredItemId,
+  )
     ? hoveredItemId
     : null
 
+  // Activate spotlight immediately when the pointer enters a card.
+  // Do not activate it for touch interactions.
   const handleCardPointerMove = (event, itemId) => {
     if (event.pointerType === 'touch') return
-    const movementX = event.movementX ?? 0
-    const movementY = event.movementY ?? 0
-    if (movementX !== 0 || movementY !== 0) setHoveredItemId(itemId)
+    setHoveredItemId(itemId)
   }
 
   const handleSelectItem = (item) => {
@@ -72,15 +74,19 @@ function LostPage() {
       style={{ '--campus-background': `url("${campusBg}")` }}
     >
       <Navbar />
+
       <main className="lost-page-content page-width">
         <header className="lost-page-hero">
           <div className="lost-hero-copy">
-            <p className="lost-page-eyebrow">Lost &amp; Found · Campus community</p>
+            <p className="lost-page-eyebrow">
+              Lost &amp; Found · Campus community
+            </p>
             <h1>Find what you&apos;ve lost.</h1>
             <p className="lost-page-intro">
               Search reported items and reconnect with what belongs to you.
             </p>
           </div>
+
           <div className="lost-hero-action">
             <span>Something missing?</span>
             <button
@@ -94,12 +100,20 @@ function LostPage() {
           </div>
         </header>
 
-        <section className="lost-search-section" aria-label="Search lost items">
+        <section
+          className="lost-search-section"
+          aria-label="Search lost items"
+        >
           <div className="lost-search-box">
             <Search aria-hidden="true" />
-            <label className="visually-hidden" htmlFor="lost-item-search">
+
+            <label
+              className="visually-hidden"
+              htmlFor="lost-item-search"
+            >
               Search by item name or description
             </label>
+
             <input
               className="campus-text-control campus-text-control--search"
               id="lost-item-search"
@@ -109,8 +123,10 @@ function LostPage() {
               onChange={(event) => {
                 setHoveredItemId(null)
                 setSearchTerm(event.target.value)
+                setPage(1)
               }}
             />
+
             {searchTerm && (
               <button
                 className="clear-search-button"
@@ -119,23 +135,35 @@ function LostPage() {
                 onClick={() => {
                   setHoveredItemId(null)
                   setSearchTerm('')
+                  setPage(1)
                 }}
               >
                 <X aria-hidden="true" />
               </button>
             )}
           </div>
-          <div className="lost-category-scroller" aria-label="Filter by category">
-            <div className="lost-category-filters" role="group" aria-label="Item categories">
+
+          <div
+            className="lost-category-scroller"
+            aria-label="Filter by category"
+          >
+            <div
+              className="lost-category-filters"
+              role="group"
+              aria-label="Item categories"
+            >
               {categories.map((category) => (
                 <button
-                  className={`lost-filter-chip${selectedCategory === category ? ' is-selected' : ''}`}
+                  className={`lost-filter-chip${
+                    selectedCategory === category ? ' is-selected' : ''
+                  }`}
                   type="button"
                   key={category}
                   aria-pressed={selectedCategory === category}
                   onClick={() => {
                     setHoveredItemId(null)
                     setSelectedCategory(category)
+                    setPage(1)
                   }}
                 >
                   {category}
@@ -145,12 +173,18 @@ function LostPage() {
           </div>
         </section>
 
-        <section className="lost-listing-section" aria-labelledby="lost-listing-heading">
+        <section
+          className="lost-listing-section"
+          aria-labelledby="lost-listing-heading"
+        >
           <div className="lost-listing-heading">
             <div>
-              <p className="lost-listing-eyebrow">Campus community listings</p>
+              <p className="lost-listing-eyebrow">
+                Campus community listings
+              </p>
               <h2 id="lost-listing-heading">Recently reported</h2>
             </div>
+
             <label className="lost-sort-control">
               <span>Sort by</span>
               <select
@@ -159,6 +193,7 @@ function LostPage() {
                 onChange={(event) => {
                   setHoveredItemId(null)
                   setSortOrder(event.target.value)
+                  setPage(1)
                 }}
               >
                 <option value="newest">Newest First</option>
@@ -167,43 +202,123 @@ function LostPage() {
             </label>
           </div>
 
-          {visibleItems.length > 0 ? (
+          {isLoading ? (
             <div
-              className={`lost-item-grid${activeHoveredItemId ? ' has-spotlight' : ''}`}
+              className="lost-empty-state"
+              role="status"
+              aria-live="polite"
+            >
+              <h3>Loading lost items…</h3>
+              <p>
+                Getting the latest reports from the campus community.
+              </p>
+            </div>
+          ) : error ? (
+            <div className="lost-empty-state" role="alert">
+              <h3>Lost items could not be loaded.</h3>
+              <p>{error}</p>
+              <button type="button" onClick={retry}>
+                Try again
+              </button>
+            </div>
+          ) : visibleItems.length > 0 ? (
+            <div
+              className={`lost-item-grid${
+                activeHoveredItemId ? ' has-spotlight' : ''
+              }`}
               onPointerLeave={() => setHoveredItemId(null)}
             >
               {visibleItems.map((item) => (
                 <div
-                  className={`lost-item-wrapper${activeHoveredItemId === item.id ? ' is-spotlighted' : ''}`}
+                  className={`lost-item-wrapper${
+                    activeHoveredItemId === item.id
+                      ? ' is-spotlighted'
+                      : ''
+                  }`}
                   key={item.id}
-                  onPointerEnter={(event) => handleCardPointerMove(event, item.id)}
-                  onPointerMove={(event) => handleCardPointerMove(event, item.id)}
+                  onPointerEnter={(event) =>
+                    handleCardPointerMove(event, item.id)
+                  }
+                  onPointerMove={(event) =>
+                    handleCardPointerMove(event, item.id)
+                  }
                   onPointerLeave={() => setHoveredItemId(null)}
                   onFocusCapture={() => setHoveredItemId(item.id)}
                   onBlurCapture={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget)) {
+                    if (
+                      !event.currentTarget.contains(event.relatedTarget)
+                    ) {
                       setHoveredItemId(null)
                     }
                   }}
                 >
-                  <LostItemCard item={item} onSelect={handleSelectItem} />
+                  <LostItemCard
+                    item={item}
+                    onSelect={handleSelectItem}
+                  />
                 </div>
               ))}
             </div>
           ) : (
             <div className="lost-empty-state">
-              <span className="lost-empty-icon" aria-hidden="true"><Search /></span>
-              <h3>No lost items found.</h3>
-              <p>Try another search term or category.</p>
-              <button type="button" onClick={clearFilters}>Clear filters</button>
+              <span className="lost-empty-icon" aria-hidden="true">
+                <Search />
+              </span>
+
+              <h3>
+                {searchTerm || selectedCategory !== 'All Items'
+                  ? 'No lost items found.'
+                  : 'No lost items have been reported yet.'}
+              </h3>
+
+              <p>
+                {searchTerm || selectedCategory !== 'All Items'
+                  ? 'Try another search term or category.'
+                  : 'New open lost reports will appear here.'}
+              </p>
+
+              <button type="button" onClick={clearFilters}>
+                Clear filters
+              </button>
             </div>
+          )}
+
+          {!isLoading && !error && pagination?.totalPages > 1 && (
+            <nav
+              className="lost-pagination"
+              aria-label="Lost item pages"
+            >
+              <button
+                type="button"
+                onClick={() => setPage((current) => current - 1)}
+                disabled={!pagination.hasPreviousPage}
+              >
+                Previous
+              </button>
+
+              <span aria-live="polite">
+                Page {pagination.page} of {pagination.totalPages}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => setPage((current) => current + 1)}
+                disabled={!pagination.hasNextPage}
+              >
+                Next
+              </button>
+            </nav>
           )}
         </section>
       </main>
 
       {selectedItem && (
-        <LostItemDetailsModal item={selectedItem} onClose={() => setSelectedItem(null)} />
+        <LostItemDetailsModal
+          item={selectedItem}
+          onClose={() => setSelectedItem(null)}
+        />
       )}
+
       {isReportModalOpen && (
         <ModalDialog
           className="lost-report-modal"
@@ -212,7 +327,10 @@ function LostPage() {
           onClose={() => setIsReportModalOpen(false)}
         >
           <div className="lost-report-content">
-            <p>For now, browse the reported items here. A report form will be added in a future update.</p>
+            <p>
+              For now, browse the reported items here. A report form will be
+              added in a future update.
+            </p>
           </div>
         </ModalDialog>
       )}

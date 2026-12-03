@@ -11,13 +11,13 @@ function LostItemCard({ item, onSelect, status = 'Lost', variant = 'lost' }) {
       onClick={() => onSelect(item)}
       aria-label={`View details for ${item.name}`}
     >
-      {variant === 'found' || !imageFailed ? (
+      {item.image && !imageFailed ? (
         <img
           className="lost-item-image"
           src={item.image}
           alt={item.imageAlt}
           loading="lazy"
-          onError={variant === 'lost' ? () => setImageFailed(true) : undefined}
+          onError={() => setImageFailed(true)}
         />
       ) : (
         <span className="lost-item-image-fallback" aria-label="Item image unavailable">

@@ -1605,3 +1605,54 @@
   letter-spacing: -0.8px;
   line-height: 1.2;
 }
+
+.found-page-shell .found-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+  color: #42564e;
+  font-size: 12px;
+}
+
+.found-page-shell .found-pagination button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgb(24 59 61 / 20%);
+  border-radius: 999px;
+  color: #183b3d;
+  background: rgb(255 253 248 / 92%);
+  font: inherit;
+  cursor: pointer;
+}
+
+.found-page-shell .found-pagination button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.found-page-shell .lost-item-image-fallback {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1.55;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #64716b;
+  background: #eee7dc;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.found-page-shell .found-modal-image-placeholder {
+  display: grid;
+  width: 100%;
+  min-height: 220px;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  color: #61716b;
+  background: #f0ece3;
+  font-size: 12px;
+}

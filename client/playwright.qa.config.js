@@ -1,3 +1,4 @@
+
 import { defineConfig, devices } from '@playwright/test'
 import process from 'node:process'
 
@@ -11,7 +12,9 @@ export default defineConfig({
   retries: process.env.CI ? 1 : 0,
   workers: process.env.CI ? 2 : undefined,
   timeout: 30_000,
-  expect: { timeout: 7_000 },
+  expect: {
+    timeout: 7_000,
+  },
   reporter: [
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
@@ -27,7 +30,12 @@ export default defineConfig({
     actionTimeout: 10_000,
     navigationTimeout: 15_000,
   },
-  projects: [{ name: 'chromium-desktop', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium-desktop',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
   webServer: [
     {
       command: 'node ../server/src/scripts/startE2eServer.js',
@@ -38,7 +46,7 @@ export default defineConfig({
     {
       command: 'npm run dev -- --host 0.0.0.0 --port 5173 --strictPort',
       url: baseURL,
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 120_000,
     },
   ],

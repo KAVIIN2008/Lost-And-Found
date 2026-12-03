@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin, PackageCheck, ShieldCheck } from 'lucide-react'
+import { CalendarDays, ImageOff, MapPin, PackageCheck, ShieldCheck } from 'lucide-react'
 import ModalDialog from './ModalDialog.jsx'
 
 function FoundItemDetailsModal({ item, onClose }) {
@@ -12,7 +12,14 @@ function FoundItemDetailsModal({ item, onClose }) {
     >
       <div className="found-modal-layout">
         <div className="found-modal-image-column">
-          <img className="found-modal-image" src={item.image} alt={item.imageAlt} />
+          {item.image ? (
+            <img className="found-modal-image" src={item.image} alt={item.imageAlt} />
+          ) : (
+            <div className="found-modal-image-placeholder" role="img" aria-label="No item photo provided">
+              <ImageOff aria-hidden="true" />
+              <span>No item photo provided</span>
+            </div>
+          )}
         </div>
         <div className="found-modal-content">
           <span className="found-modal-status"><PackageCheck aria-hidden="true" /> Found item</span>

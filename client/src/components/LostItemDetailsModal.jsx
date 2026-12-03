@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin, RotateCcw } from 'lucide-react'
+import { CalendarDays, ImageOff, MapPin, RotateCcw } from 'lucide-react'
 import ModalDialog from './ModalDialog.jsx'
 
 function LostItemDetailsModal({ item, onClose }) {
@@ -10,7 +10,14 @@ function LostItemDetailsModal({ item, onClose }) {
       description={`${item.category} reported ${item.reportedDate}.`}
       onClose={onClose}
     >
-      <img className="lost-detail-image" src={item.image} alt={item.imageAlt} />
+      {item.image ? (
+        <img className="lost-detail-image" src={item.image} alt={item.imageAlt} />
+      ) : (
+        <div className="lost-detail-image-placeholder" role="img" aria-label="No item photo provided">
+          <ImageOff aria-hidden="true" />
+          <span>No item photo provided</span>
+        </div>
+      )}
       <div className="lost-detail-badges">
         <span className="lost-detail-category">{item.category}</span>
         <span className="lost-detail-status">Lost item</span>
@@ -18,7 +25,7 @@ function LostItemDetailsModal({ item, onClose }) {
       <section className="lost-detail-section" aria-labelledby="lost-description-heading">
         <h3 id="lost-description-heading">Description</h3>
         <p className="lost-detail-description">{item.description}</p>
-        <p className="lost-detail-identifying">{item.identifyingDetails}</p>
+        {item.identifyingDetails && <p className="lost-detail-identifying">{item.identifyingDetails}</p>}
       </section>
       <div className="lost-detail-facts">
         <section className="lost-detail-fact" aria-labelledby="lost-location-heading">
