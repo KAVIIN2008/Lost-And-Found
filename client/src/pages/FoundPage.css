@@ -1385,15 +1385,7 @@
   filter: none;
   opacity: 1;
   transform: none;
-  transition: none;
-}
-
-/* Do not blur or dim sibling cards when another card receives pointer focus. */
-.found-item-grid.has-spotlight .found-item-wrapper:not(.is-spotlighted),
-.found-item-wrapper.is-spotlighted {
-  filter: none;
-  opacity: 1;
-  transform: none;
+  transition: filter 180ms ease, opacity 180ms ease, transform 180ms ease;
 }
 
 .found-page-shell .found-item-card {
