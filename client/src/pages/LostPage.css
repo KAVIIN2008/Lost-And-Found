@@ -1638,3 +1638,17 @@
     letter-spacing: -0.035em;
   }
 }
+
+/* Match the Lost listing heading treatment to the Found page. */
+.lost-page-shell .lost-listing-heading .lost-listing-eyebrow {
+  background: rgb(255 253 248 / 82%);
+}
+
+.lost-page-shell .lost-listing-heading h2 {
+  color: #183b3d;
+  font-size: clamp(26px, 3vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.8px;
+  line-height: 1.2;
+  text-shadow: none;
+}
