@@ -57,7 +57,7 @@ function FoundPage() {
       <main className="found-page-content page-width">
         <header className="found-page-hero">
           <div className="found-hero-copy">
-            <p className="found-page-eyebrow">Found &amp; Found · Campus community</p>
+            <p className="found-page-eyebrow">Found items · Campus community</p>
             <h1>Someone found something.</h1>
             <p className="found-page-intro">
               Browse items found around your campus and help reconnect them with their owners.
