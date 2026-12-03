@@ -232,21 +232,12 @@ function FoundPage() {
             >
               {visibleItems.map((item) => {
                 const isSpotlighted = activeHoveredItemId === item.id
-                const hasActiveSpotlight = Boolean(activeHoveredItemId)
-
                 return (
                   <div
                     className={`found-item-wrapper${
                       isSpotlighted ? ' is-spotlighted' : ''
                     }`}
                     key={item.id}
-                    style={{
-                      filter:
-                        hasActiveSpotlight && !isSpotlighted
-                          ? 'blur(3px)'
-                          : 'none',
-                      transition: 'filter 180ms ease',
-                    }}
                     onPointerEnter={(event) =>
                       handleCardPointerMove(event, item.id)
                     }
