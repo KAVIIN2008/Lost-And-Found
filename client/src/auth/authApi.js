@@ -19,12 +19,31 @@ export async function authRequest(path, { method = 'GET', body, csrfToken } = {}
     ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
   })
 
-  const result = await response.json()
+  let result = null
+  try {
+    const responseText = await response.text()
+    if (responseText.trim()) result = JSON.parse(responseText)
+  } catch {
+    // Gateways can return an empty body or HTML when the API is unavailable.
+    // Convert that into the same controlled error shape as an API JSON error.
+  }
+
   if (!response.ok) {
+    const isApiError = result && typeof result === 'object' && !Array.isArray(result)
+    const fallbackMessage = response.status >= 500
+      ? 'The authentication service is temporarily unavailable. Please try again.'
+      : 'The authentication request failed.'
     throw new AuthApiError(
-      result.message || 'The authentication request failed.',
+      isApiError && typeof result.message === 'string' ? result.message : fallbackMessage,
       response.status,
-      result.errors || [],
+      isApiError && Array.isArray(result.errors) ? result.errors : [],
+    )
+  }
+
+  if (!result || typeof result !== 'object' || Array.isArray(result)) {
+    throw new AuthApiError(
+      'The authentication service returned an invalid response. Please try again.',
+      response.status,
     )
   }
 
