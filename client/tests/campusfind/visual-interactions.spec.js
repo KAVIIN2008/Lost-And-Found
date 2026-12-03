@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { registerThroughUi } from './helpers.js'
+import { mockPublicItemListings, registerThroughUi } from './helpers.js'
 
 async function expectOnlyOtherCardsBlurred(page, gridSelector, wrapperSelector, contentSelector) {
   const grid = page.locator(gridSelector)
@@ -20,6 +20,7 @@ async function expectOnlyOtherCardsBlurred(page, gridSelector, wrapperSelector, 
 
 test.describe('Spotlight, navbar and motion interactions', () => {
   test('Lost page blurs only neighbouring cards on pointer hover', async ({ page }) => {
+    await mockPublicItemListings(page, 'LOST')
     await page.goto('/lost')
     await page.locator('.lost-item-card').first().hover()
     await expectOnlyOtherCardsBlurred(page, '.lost-item-grid', '.lost-item-wrapper', '.lost-page-hero h1')
@@ -31,6 +32,7 @@ test.describe('Spotlight, navbar and motion interactions', () => {
   })
 
   test('Lost page keyboard focus highlights one card without blurring controls', async ({ page }) => {
+    await mockPublicItemListings(page, 'LOST')
     await page.goto('/lost')
     await page.locator('.lost-item-card').first().focus()
     await expectOnlyOtherCardsBlurred(page, '.lost-item-grid', '.lost-item-wrapper', '.lost-page-hero h1')
@@ -38,6 +40,7 @@ test.describe('Spotlight, navbar and motion interactions', () => {
   })
 
   test('Found page blurs only neighbouring cards on pointer hover', async ({ page }) => {
+    await mockPublicItemListings(page, 'FOUND')
     await page.goto('/found')
     await page.locator('.found-item-card').first().hover()
     await expectOnlyOtherCardsBlurred(page, '.found-item-grid', '.found-item-wrapper', '.found-page-hero h1')
@@ -47,6 +50,7 @@ test.describe('Spotlight, navbar and motion interactions', () => {
   })
 
   test('Found page keyboard focus highlights one card without blurring controls', async ({ page }) => {
+    await mockPublicItemListings(page, 'FOUND')
     await page.goto('/found')
     await page.locator('.found-item-card').first().focus()
     await expectOnlyOtherCardsBlurred(page, '.found-item-grid', '.found-item-wrapper', '.found-page-hero h1')

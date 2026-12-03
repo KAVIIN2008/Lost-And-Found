@@ -66,6 +66,7 @@ const itemReportSchema = new mongoose.Schema(
 )
 
 itemReportSchema.index({ owner: 1, type: 1, createdAt: -1 })
+itemReportSchema.index({ type: 1, status: 1, reportedAt: -1, createdAt: -1, _id: -1 })
 
 const ItemReport = mongoose.models.ItemReport ?? mongoose.model('ItemReport', itemReportSchema)
 

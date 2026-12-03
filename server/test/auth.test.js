@@ -212,6 +212,8 @@ test('stores personal lost and found reports and tracks returned or handed-over 
 
   assert.equal(lostResponse.body.data.report.status, 'OPEN')
   assert.equal(foundResponse.body.data.report.status, 'OPEN')
+  assert.equal((await request(app).get('/api/items?type=LOST&search=Black%20backpack').expect(200)).body.data.reports.length, 1)
+  assert.equal((await request(app).get('/api/items?type=FOUND&search=Water%20bottle').expect(200)).body.data.reports.length, 1)
 
   await studentAgent
     .patch(`/api/items/${lostResponse.body.data.report.id}/status`)
@@ -226,6 +228,9 @@ test('stores personal lost and found reports and tracks returned or handed-over 
     .set('X-CSRF-Token', csrfToken)
     .send({ status: 'HANDED_OVER' })
     .expect(200)
+
+  assert.equal((await request(app).get('/api/items?type=LOST&search=Black%20backpack').expect(200)).body.data.reports.length, 0)
+  assert.equal((await request(app).get('/api/items?type=FOUND&search=Water%20bottle').expect(200)).body.data.reports.length, 0)
 
   await studentAgent
     .patch(`/api/items/${lostResponse.body.data.report.id}/status`)
@@ -266,4 +271,88 @@ test('stores personal lost and found reports and tracks returned or handed-over 
 
 test('protects item reports from requests without a signed-in session', async () => {
   await request(app).get('/api/items/mine').expect(401)
+})
+
+test('public listings are unauthenticated, type-scoped, open-only, and omit private account fields', async () => {
+  const owner = await User.findOne({ email: student.email })
+  const fixtures = [
+    { type: 'LOST', name: 'Public listing Alpha', category: 'Test Category', description: 'Amber notebook cover', location: 'North archive', reportedAt: new Date('2026-01-01T00:00:00Z'), status: 'OPEN' },
+    { type: 'LOST', name: 'Public listing Bravo', category: 'Test Category', description: 'Cobalt zipper detail', location: 'South studio', reportedAt: new Date('2026-01-02T00:00:00Z'), status: 'OPEN' },
+    { type: 'LOST', name: 'Public listing Charlie', category: 'Other Test', description: 'Jade clasp detail', location: 'East garden', reportedAt: new Date('2026-01-03T00:00:00Z'), status: 'OPEN' },
+    { type: 'FOUND', name: 'Public found Delta', category: 'Test Category', description: 'Amber notebook cover', location: 'North archive', reportedAt: new Date('2026-01-04T00:00:00Z'), status: 'OPEN' },
+    { type: 'LOST', name: 'Resolved public item', category: 'Test Category', description: 'No longer active', location: 'West hall', reportedAt: new Date('2026-01-05T00:00:00Z'), status: 'RETURNED' },
+  ]
+  await ItemReport.insertMany(fixtures.map((fixture) => ({ ...fixture, owner: owner._id })))
+
+  const lost = await request(app).get('/api/items?type=LOST').expect(200)
+  assert.equal(lost.body.success, true)
+  assert.equal(lost.body.data.pagination.page, 1)
+  assert.equal(lost.body.data.pagination.limit, 12)
+  assert.equal(lost.body.data.pagination.total, 3)
+  assert.equal(lost.body.data.pagination.totalPages, 1)
+  assert.equal(lost.body.data.pagination.hasNextPage, false)
+  assert.equal(lost.body.data.pagination.hasPreviousPage, false)
+  assert.ok(lost.body.data.reports.every((report) => report.type === 'LOST' && report.status === 'OPEN'))
+  assert.equal(lost.body.data.reports.some((report) => report.name === 'Resolved public item'), false)
+  for (const report of lost.body.data.reports) {
+    assert.equal('owner' in report, false)
+    assert.equal('email' in report, false)
+    assert.equal('passwordHash' in report, false)
+    assert.equal('token' in report, false)
+  }
+
+  const found = await request(app).get('/api/items?type=FOUND').expect(200)
+  assert.deepEqual(found.body.data.reports.map((report) => report.name), ['Public found Delta'])
+})
+
+test('public listing supports literal search across name, description, and location, plus category, sort, and pagination', async () => {
+  const byName = await request(app)
+    .get('/api/items?type=LOST&category=Test%20Category&search=Alpha')
+    .expect(200)
+  assert.deepEqual(byName.body.data.reports.map((report) => report.name), ['Public listing Alpha'])
+
+  const byDescription = await request(app)
+    .get('/api/items?type=LOST&search=Cobalt%20zipper')
+    .expect(200)
+  assert.deepEqual(byDescription.body.data.reports.map((report) => report.name), ['Public listing Bravo'])
+
+  const byLocation = await request(app)
+    .get('/api/items?type=LOST&search=East%20garden')
+    .expect(200)
+  assert.deepEqual(byLocation.body.data.reports.map((report) => report.name), ['Public listing Charlie'])
+
+  const category = await request(app)
+    .get('/api/items?type=LOST&category=Test%20Category&sort=oldest')
+    .expect(200)
+  assert.deepEqual(category.body.data.reports.map((report) => report.name), ['Public listing Alpha', 'Public listing Bravo'])
+
+  const newest = await request(app).get('/api/items?type=LOST&sort=newest&limit=1&page=1').expect(200)
+  assert.equal(newest.body.data.reports[0].name, 'Public listing Charlie')
+  assert.deepEqual(newest.body.data.pagination, {
+    page: 1,
+    limit: 1,
+    total: 3,
+    totalPages: 3,
+    hasNextPage: true,
+    hasPreviousPage: false,
+  })
+  const nextPage = await request(app).get('/api/items?type=LOST&sort=newest&limit=1&page=2').expect(200)
+  assert.equal(nextPage.body.data.reports[0].name, 'Public listing Bravo')
+  assert.equal(nextPage.body.data.pagination.hasPreviousPage, true)
+  const oldest = await request(app).get('/api/items?type=LOST&sort=oldest&limit=1').expect(200)
+  assert.equal(oldest.body.data.reports[0].name, 'Public listing Alpha')
+
+  const literalRegex = await request(app).get('/api/items?type=LOST&search=%2E%2A').expect(200)
+  assert.deepEqual(literalRegex.body.data.reports, [])
+})
+
+test('public listing rejects missing, malformed, excessive, and unsupported query parameters', async () => {
+  await request(app).get('/api/items').expect(400)
+  await request(app).get('/api/items?type=ALL').expect(400)
+  await request(app).get('/api/items?type=LOST&search=short&extra=operator').expect(400)
+  await request(app).get('/api/items?type=LOST&sort=sideways').expect(400)
+  await request(app).get('/api/items?type=LOST&page=0').expect(400)
+  await request(app).get('/api/items?type=LOST&page=1.5').expect(400)
+  await request(app).get('/api/items?type=LOST&limit=51').expect(400)
+  await request(app).get(`/api/items?type=LOST&search=${'x'.repeat(101)}`).expect(400)
 })

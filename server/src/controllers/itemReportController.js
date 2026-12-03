@@ -30,6 +30,69 @@ export const listMyItemReports = asyncHandler(async (request, response) => {
   })
 })
 
+function escapeRegularExpression(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+function serializePublicReport(report) {
+  return {
+    id: report._id.toString(),
+    type: report.type,
+    name: report.name,
+    category: report.category,
+    description: report.description,
+    location: report.location,
+    reportedAt: report.reportedAt,
+    status: report.status,
+    createdAt: report.createdAt,
+    updatedAt: report.updatedAt,
+  }
+}
+
+export const listPublicItemReports = asyncHandler(async (request, response) => {
+  const { type, search, category, sort, page, limit } = request.validatedQuery
+  const filter = { type, status: 'OPEN' }
+
+  if (category) filter.category = category
+  if (search) {
+    const expression = new RegExp(escapeRegularExpression(search), 'i')
+    filter.$or = [
+      { name: expression },
+      { description: expression },
+      { location: expression },
+    ]
+  }
+
+  const direction = sort === 'oldest' ? 1 : -1
+  const offset = (page - 1) * limit
+  const [reports, total] = await Promise.all([
+    ItemReport.find(filter)
+      .select('type name category description location reportedAt status createdAt updatedAt')
+      .sort({ reportedAt: direction, createdAt: direction, _id: direction })
+      .skip(offset)
+      .limit(limit)
+      .lean(),
+    ItemReport.countDocuments(filter),
+  ])
+  const totalPages = Math.ceil(total / limit)
+
+  response.json({
+    success: true,
+    message: 'Public item reports were retrieved.',
+    data: {
+      reports: reports.map(serializePublicReport),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPreviousPage: page > 1,
+      },
+    },
+  })
+})
+
 export const createItemReport = asyncHandler(async (request, response) => {
   const { type, name, category, description, location, reportedAt } = request.validatedBody
   const report = await ItemReport.create({

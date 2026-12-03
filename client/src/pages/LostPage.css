@@ -1652,3 +1652,45 @@
   line-height: 1.2;
   text-shadow: none;
 }
+
+.lost-page-shell .lost-detail-image-placeholder {
+  display: grid;
+  min-height: 220px;
+  max-height: 340px;
+  aspect-ratio: 1.9;
+  place-content: center;
+  justify-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  border: 1px solid #e6dfd4;
+  border-radius: 15px;
+  color: #64716b;
+  background: #eee7dc;
+  font-size: 12px;
+}
+
+.lost-page-shell .lost-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 24px;
+  color: #42564e;
+  font-size: 12px;
+}
+
+.lost-page-shell .lost-pagination button {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgb(24 59 61 / 20%);
+  border-radius: 999px;
+  color: #183b3d;
+  background: rgb(255 253 248 / 92%);
+  font: inherit;
+  cursor: pointer;
+}
+
+.lost-page-shell .lost-pagination button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
