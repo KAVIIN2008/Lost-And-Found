@@ -1597,3 +1597,44 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Keep the Lost page campus backdrop fixed while the page content scrolls. */
+.site-shell.lost-page-shell {
+  overflow-x: clip;
+  background: #f8f1e9;
+}
+
+.site-shell.lost-page-shell::before {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  height: 100vh;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgb(248 241 233 / 9%) 0%,
+      rgb(248 241 233 / 15%) 58%,
+      rgb(248 241 233 / 27%) 100%
+    ),
+    var(--campus-background);
+  background-position: center, center 42%;
+  background-size: cover;
+  background-repeat: no-repeat;
+  content: '';
+  pointer-events: none;
+}
+
+/* Match the Lost hero headline scale to the Found page. */
+.lost-page-shell .lost-page-hero h1 {
+  max-width: none;
+  white-space: nowrap;
+  font-size: clamp(30px, 3.05vw, 44px);
+  letter-spacing: -0.04em;
+}
+
+@media (max-width: 600px) {
+  .lost-page-shell .lost-page-hero h1 {
+    font-size: clamp(20px, 5.7vw, 25px);
+    letter-spacing: -0.035em;
+  }
+}
