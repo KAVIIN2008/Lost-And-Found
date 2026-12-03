@@ -7,28 +7,25 @@ Public Lost and Found listings now use MongoDB-backed API endpoints:
 - `GET /api/items?type=LOST`
 - `GET /api/items?type=FOUND`
 
-The endpoints return only open reports, support server-side searching, category filtering, sorting and pagination, and exclude private account information.
+The endpoints return only open reports, support server-side search, category filtering, sorting and pagination, and exclude private account information. Both public pages use a shared React data-fetching hook while preserving the existing account workflows and page structure.
 
-Both public pages now use a shared React data-fetching hook. Existing account functionality and the visual structure of the Lost and Found pages have been preserved.
+**Branch:** `feat/public-item-management`  
+**Base commit:** `1acd272c1147275249c80597e7d67758f8cd3aa6`  
+**Feature commit:** `6f031770e1039eca5fd3e016b7a705236efc5d29`  
+**Pull request:** [#4 — Database-backed public Lost and Found listings](https://github.com/KAVIIN2008/Lost-And-Found/pull/4)
 
-**Development branch:** `feat/public-item-management`
-
-**Base commit:** `1acd272c1147275249c80597e7d67758f8cd3aa6`
-
-The implementation remains isolated in its worktree. No changes have been pushed or merged.
+The feature branch has been pushed to GitHub. Pull Request #4 is open against `main` and has not been merged.
 
 ## 2. Implementation Overview
 
-The existing application already supported personal report creation, report history, status changes, CSRF checks and owner-scoped access controls.
+The application already supported personal report creation, report history, status changes, CSRF checks and owner-scoped access controls. This change adds public database-backed Lost and Found listings.
 
-The missing functionality was public database-backed Lost and Found listings.
-
-The implementation introduced:
+The implementation includes:
 
 - Public API endpoints for Lost and Found reports.
 - Server-side search, category filtering, sorting and pagination.
 - A shared frontend API helper and React hook.
-- Integration of the Lost and Found pages with MongoDB-backed data.
+- Database-backed Lost and Found pages.
 - Loading, error, retry, empty and pagination states.
 - Automated backend, frontend unit and browser integration tests.
 
@@ -57,7 +54,7 @@ Supported query parameters:
 - Performs filtering, sorting and pagination in MongoDB.
 - Uses a default page size of 12 and maximum of 50.
 - Returns pagination metadata.
-- Includes a compound public-listing index.
+- Adds a compound public-listing index while retaining the owner-history index.
 
 ### API security
 
@@ -69,12 +66,12 @@ Supported query parameters:
 
 ## 4. Frontend Implementation
 
-Both Lost and Found pages now retrieve reports through a shared API hook.
+Both Lost and Found pages retrieve reports through the shared `usePublicItemReports` hook.
 
 Implemented behavior:
 
 - Database-backed item listings.
-- Search by name and description.
+- Search by name, description and location through the API.
 - Category filtering.
 - Newest-first and oldest-first sorting.
 - Server-side pagination.
@@ -82,8 +79,9 @@ Implemented behavior:
 - Retry functionality.
 - Empty and no-search-results states.
 - Previous and next pagination controls.
+- Pointer and keyboard card spotlight interactions.
 
-The application does not currently store item photographs in the report schema. Public cards and detail views therefore use an explicit no-photo fallback rather than fabricated images or reporter information.
+The current report schema does not store item photographs. Public cards and detail views therefore use an explicit no-photo fallback rather than fabricated images or reporter information.
 
 ## 5. Files Created
 
@@ -125,9 +123,9 @@ The application does not currently store item photographs in the report schema. 
 - `client/package-lock.json`
 - `client/playwright.qa.config.js`
 
-## 7. Final Verification Results
+## 7. Verification Results
 
-All results below reflect the latest completed test runs.
+### Local verification
 
 | Verification | Result |
 |---|---:|
@@ -140,54 +138,21 @@ All results below reflect the latest completed test runs.
 | Vite production build | Passed |
 | Git diff whitespace check | Clean |
 
-### Backend test coverage
+The 6 focused visual tests and 3 account tests are subsets of the 52-test E2E suite. The unique automated test total is **82** (13 backend + 17 client unit + 52 E2E), not 91 or 102.
 
-The 13 backend tests cover:
+### GitHub Actions verification
 
-- Health endpoint and security headers.
-- Authentication and session handling.
-- CSRF verification.
-- Student and Faculty registration.
-- Role-based access control.
-- Personal report creation and status updates.
-- Public listing type isolation.
-- Open-only listing behavior.
-- Private-field omission.
-- Search across name, description and location.
-- Category filtering.
-- Sorting and pagination.
-- Invalid query parameter rejection.
+The GitHub Actions run associated with feature commit `6f031770e1039eca5fd3e016b7a705236efc5d29` completed successfully.
 
-### Client unit test coverage
+All three jobs passed:
 
-The 17 client tests cover:
+- **Server tests**
+- **CampusFind Playwright E2E and QA report**
+- **Client lint, tests, and build**
 
-- Authentication API behavior.
-- Public item API URL and query handling.
-- Request credentials and error handling.
-- Public item data hook behavior.
-- Authentication page behavior.
+[View GitHub Actions run #52](https://github.com/KAVIIN2008/Lost-And-Found/actions/runs/47113054835)
 
-### Browser integration test coverage
-
-The 52 Playwright tests passed, including:
-
-- Account registration and login.
-- Student and Faculty workflows.
-- Personal report creation.
-- Lost and Found public listings.
-- Search, category filtering and sorting.
-- Report status updates.
-- Removal of resolved reports from public listings.
-- Persistence of personal report history.
-- Account ownership isolation.
-- Responsive desktop, laptop, tablet and mobile behavior.
-- Navbar interactions.
-- Pointer and keyboard spotlight effects.
-- Accessibility checks and reduced-motion behavior.
-- Browser error and HTTP 5xx checks.
-
-The account test file was cleaned of temporary API diagnostic logging. Its three tests passed again, followed by another successful full 52-test run.
+The workflow generated and uploaded a `campusfind-qa-report` artifact containing the browser QA report and supporting artifacts.
 
 ## 8. Known Limitations
 
@@ -199,32 +164,30 @@ These limitations do not block the implemented public listing scope.
 
 ## 9. Temporary Local Testing Utilities
 
-The following files were created for manual browser verification:
+The following temporary manual verification utilities were used during early local testing and have since been removed from the feature branch:
 
 - `client/playwright.manual.config.js`
 - `client/scripts/verify-public-item-flow.mjs`
 - `server/startManualTestServer.mjs`
 
-They are local testing utilities and are not required for production deployment.
+The maintained repeatable browser test configuration is `client/playwright.qa.config.js`.
 
-They should remain unstaged and should only be removed after confirming that they are no longer needed.
+## 10. Git, Pull Request and Deployment Status
 
-The temporary manual verification script has a port configuration mismatch and should not be treated as the repeatable E2E test mechanism. The maintained Playwright configuration is `client/playwright.qa.config.js`.
-
-## 10. Deployment and Git Status
-
-- Work remains on `feat/public-item-management`.
-- The implementation is isolated in its dedicated worktree.
-- No commit has been created as part of this verification.
-- No branch push or merge has been performed.
-- No production database was modified.
-- No Render or Vercel configuration was changed.
-- No production deployment was performed.
+- Feature branch: `feat/public-item-management`.
+- Feature commit: `6f031770e1039eca5fd3e016b7a705236efc5d29`.
+- Branch has been pushed to `origin/feat/public-item-management`.
+- Pull Request [#4](https://github.com/KAVIIN2008/Lost-And-Found/pull/4) targets `main` and remains open.
+- GitHub Actions run #52 passed all three jobs.
+- Vercel generated a **Ready preview deployment** for the feature branch: [Open preview](https://lost-and-found-git-feat-public-item-d93302-kaviin2008s-projects.vercel.app).
+- The preview is not a production deployment.
+- No production database or Render configuration was changed.
+- The PR has not been merged into `main`.
 
 ## 11. Completion Status
 
-**Implementation and verification for the agreed Public Item Management scope are complete.**
+**Implementation and automated verification for the agreed Public Item Management scope are complete.**
 
-The backend, frontend, automated tests and production build have passed their latest verification runs.
+Backend tests, frontend unit tests, Playwright E2E tests, lint and production build passed locally. GitHub Actions also passed its server, browser QA and client verification jobs.
 
 Image storage and found-item ownership verification remain outside the current implementation scope.
