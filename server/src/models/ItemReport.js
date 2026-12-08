@@ -46,18 +46,48 @@ const itemReportSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['OPEN', 'HANDED_OVER', 'RETURNED'],
+      enum: ['OPEN', 'HANDED_OVER', 'RETURNED', 'CLAIMED'],
       required: true,
       default: 'OPEN',
       validate: {
         validator(value) {
           return this.type === 'FOUND'
-            ? ['OPEN', 'HANDED_OVER'].includes(value)
+            ? ['OPEN', 'HANDED_OVER', 'CLAIMED'].includes(value)
             : ['OPEN', 'RETURNED'].includes(value)
         },
         message: 'The selected status is not valid for this report type.',
       },
     },
+    claimedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    claimedAt: {
+      type: Date,
+      default: null,
+    },
+    claimRequests: [{
+      claimant: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+      },
+      status: {
+        type: String,
+        enum: ['PENDING', 'APPROVED', 'REJECTED'],
+        default: 'PENDING',
+        required: true,
+      },
+      createdAt: {
+        type: Date,
+        default: Date.now,
+      },
+      decidedAt: {
+        type: Date,
+        default: null,
+      },
+    }],
   },
   {
     timestamps: true,
