@@ -1,5 +1,7 @@
 
 import { lazy, Suspense, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../auth/useAuth.js'
 import { Plus, Search, X } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
@@ -93,7 +95,7 @@ function LostPage() {
             <button
               className="report-lost-button"
               type="button"
-              onClick={() => setIsReportModalOpen(true)}
+              onClick={() => user ? setIsReportModalOpen(true) : navigate('/login')}
             >
               <Plus aria-hidden="true" />
               Report Lost Item
