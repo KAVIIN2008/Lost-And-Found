@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState } from 'react'
 import { Camera, MapPin, RotateCcw, Trash2, Upload } from 'lucide-react'
 import ModalDialog from './ModalDialog.jsx'
+import { readPhotoMetadata, reverseGeocode } from '../utils/photoMetadata.js'
 
 const maximumImageSize = 10 * 1024 * 1024
+const categories = ['Electronics', 'Bags', 'ID Cards', 'Books', 'Accessories', 'Other']
 
 function LostReportModal({ onClose }) {
   const [image, setImage] = useState(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [imageError, setImageError] = useState('')
-  const [location, setLocation] = useState(null)
-  const [locationStatus, setLocationStatus] = useState('idle')
-  const [locationError, setLocationError] = useState('')
+  const [metadataStatus, setMetadataStatus] = useState('idle')
+  const [metadataMessage, setMetadataMessage] = useState('')
+  const [form, setForm] = useState({
+    name: '',
+    category: '',
+    description: '',
+    location: '',
+    lostAt: '',
+  })
   const cameraInputRef = useRef(null)
   const fileInputRef = useRef(null)
 
@@ -20,40 +28,7 @@ function LostReportModal({ onClose }) {
     }
   }, [previewUrl])
 
-  const captureLocation = () => {
-    if (!window.isSecureContext || !navigator.geolocation) {
-      setLocationStatus('unavailable')
-      setLocationError('Location tagging requires HTTPS (or localhost) and a browser that supports location.')
-      return
-    }
-
-    setLocationStatus('requesting')
-    setLocationError('')
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: position.coords.accuracy,
-          capturedAt: new Date(position.timestamp).toISOString(),
-        })
-        setLocationStatus('granted')
-      },
-      (error) => {
-        setLocationStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'error')
-        setLocationError(
-          error.code === error.PERMISSION_DENIED
-            ? 'Location permission was denied. Allow it in your browser settings and try again.'
-            : error.code === error.POSITION_UNAVAILABLE
-              ? 'Your device could not determine its current location.'
-              : 'The location request timed out. Please try again.',
-        )
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    )
-  }
-
-  const handleImageChange = (event) => {
+  const handleImageChange = async (event) => {
     const [file] = event.target.files ?? []
     event.target.value = ''
     if (!file) return
@@ -62,7 +37,6 @@ function LostReportModal({ onClose }) {
       setImageError('Choose an image file to continue.')
       return
     }
-
     if (file.size === 0 || file.size > maximumImageSize) {
       setImageError('Choose a non-empty image smaller than 10 MB.')
       return
@@ -74,7 +48,42 @@ function LostReportModal({ onClose }) {
     })
     setImage(file)
     setImageError('')
-    captureLocation()
+    setMetadataMessage('')
+    setMetadataStatus('reading')
+
+    try {
+      const metadata = await readPhotoMetadata(file)
+      if (!metadata.capturedAt && !metadata.hasGps) {
+        setMetadataStatus('missing')
+        setMetadataMessage('This photo has no GPS location or capture time in its EXIF metadata. Use the original geotagged camera photo.')
+        return
+      }
+
+      if (metadata.capturedAt) {
+        setForm((current) => ({ ...current, lostAt: metadata.capturedAt }))
+      }
+
+      if (metadata.hasGps) {
+        setMetadataStatus('geocoding')
+        try {
+          const address = await reverseGeocode(metadata.latitude, metadata.longitude)
+          setForm((current) => ({ ...current, location: address }))
+          setMetadataStatus('complete')
+          setMetadataMessage(metadata.capturedAt
+            ? 'Photo location and capture time were read and filled automatically.'
+            : 'Photo location was read and filled automatically. The photo did not contain a capture time.')
+        } catch (error) {
+          setMetadataStatus('partial')
+          setMetadataMessage(error.message)
+        }
+      } else {
+        setMetadataStatus('partial')
+        setMetadataMessage('Photo capture time was filled automatically, but this photo has no GPS coordinates.')
+      }
+    } catch (error) {
+      setMetadataStatus('missing')
+      setMetadataMessage(error.message)
+    }
   }
 
   const clearImage = () => {
@@ -84,23 +93,28 @@ function LostReportModal({ onClose }) {
       return ''
     })
     setImageError('')
-    setLocation(null)
-    setLocationStatus('idle')
-    setLocationError('')
+    setMetadataStatus('idle')
+    setMetadataMessage('')
+    setForm((current) => ({ ...current, location: '', lostAt: '' }))
+  }
+
+  const handleFieldChange = (event) => {
+    const { name, value } = event.target
+    setForm((current) => ({ ...current, [name]: value }))
   }
 
   return (
     <ModalDialog
       className="lost-report-modal"
       title="Report a lost item"
-      description="Take a photo and capture its GPS location. Your browser will ask for location permission after the photo is selected."
+      description="Upload the original geotagged photo. We will read its GPS location and capture time automatically."
       onClose={onClose}
     >
       <div className="lost-report-content">
         <section className="lost-report-photo" aria-labelledby="lost-report-photo-heading">
           <div className="lost-report-section-heading">
-            <h3 id="lost-report-photo-heading">Item photo</h3>
-            <p>Open your device camera or choose an existing image (up to 10 MB).</p>
+            <h3 id="lost-report-photo-heading">Geotagged item photo</h3>
+            <p>Use the original JPEG photo from your camera (up to 10 MB). Screenshots and photos shared through some apps may lose EXIF data.</p>
           </div>
 
           {image ? (
@@ -108,86 +122,67 @@ function LostReportModal({ onClose }) {
               <img src={previewUrl} alt={`Preview of ${image.name}`} />
               <div className="lost-report-image-actions">
                 <button type="button" onClick={() => cameraInputRef.current?.click()}>
-                  <RotateCcw aria-hidden="true" />
-                  Retake photo
+                  <RotateCcw aria-hidden="true" /> Retake photo
                 </button>
                 <button type="button" onClick={() => fileInputRef.current?.click()}>
-                  <Upload aria-hidden="true" />
-                  Choose another
+                  <Upload aria-hidden="true" /> Choose another
                 </button>
                 <button type="button" onClick={clearImage}>
-                  <Trash2 aria-hidden="true" />
-                  Remove photo
+                  <Trash2 aria-hidden="true" /> Remove photo
                 </button>
               </div>
             </div>
           ) : (
             <div className="lost-report-photo-actions">
               <button type="button" onClick={() => cameraInputRef.current?.click()}>
-                <Camera aria-hidden="true" />
-                Open camera
+                <Camera aria-hidden="true" /> Open camera
               </button>
               <button type="button" onClick={() => fileInputRef.current?.click()}>
-                <Upload aria-hidden="true" />
-                Choose photo
+                <Upload aria-hidden="true" /> Choose geotagged photo
               </button>
             </div>
           )}
 
-          <input
-            ref={cameraInputRef}
-            className="lost-report-file-input"
-            type="file"
-            accept="image/*"
-            capture="environment"
-            aria-label="Take or retake a photo"
-            tabIndex={-1}
-            onChange={handleImageChange}
-          />
-          <input
-            ref={fileInputRef}
-            className="lost-report-file-input"
-            type="file"
-            accept="image/*"
-            aria-label="Choose a photo from this device"
-            tabIndex={-1}
-            onChange={handleImageChange}
-          />
-          <p className="lost-report-help">
-            On a phone or tablet, Open camera requests the rear camera. On a desktop, your browser may show an image picker if no camera capture flow is available.
-          </p>
+          <input ref={cameraInputRef} className="lost-report-file-input" type="file" accept="image/jpeg" capture="environment" aria-label="Take a geotagged photo" tabIndex={-1} onChange={handleImageChange} />
+          <input ref={fileInputRef} className="lost-report-file-input" type="file" accept="image/jpeg" aria-label="Choose a geotagged JPEG photo" tabIndex={-1} onChange={handleImageChange} />
           {imageError && <p className="lost-report-error" role="alert">{imageError}</p>}
-        </section>
-
-        <section className="lost-report-location" aria-labelledby="lost-report-location-heading">
-          <div>
-            <h3 id="lost-report-location-heading">Photo location tag</h3>
-            <p>Location tagging starts after you take or choose a photo. You can also refresh the coordinates here.</p>
-          </div>
-          <button
-            className="lost-report-location-button"
-            type="button"
-            onClick={captureLocation}
-            disabled={locationStatus === 'requesting'}
-          >
-            <MapPin aria-hidden="true" />
-            {locationStatus === 'requesting'
-              ? 'Getting location…'
-              : locationStatus === 'granted'
-                ? 'Refresh location'
-                : 'Add GPS location'}
-          </button>
-          {location && (
-            <p className="lost-report-gps-success" role="status">
-              GPS location captured: {location.latitude.toFixed(6)}, {location.longitude.toFixed(6)}
-              {' '}(accuracy ±{Math.round(location.accuracy)} m)
+          {metadataStatus === 'reading' && <p className="lost-report-help" role="status">Reading photo metadata…</p>}
+          {metadataStatus === 'geocoding' && <p className="lost-report-help" role="status">GPS found. Looking up the readable address…</p>}
+          {metadataMessage && (
+            <p className={metadataStatus === 'complete' ? 'lost-report-gps-success' : 'lost-report-error'} role="status">
+              {metadataMessage}
             </p>
           )}
-          {locationError && <p className="lost-report-error" role="alert">{locationError}</p>}
         </section>
 
+        <div className="lost-report-fields">
+          <label>
+            Item name
+            <input className="campus-text-control" name="name" value={form.name} onChange={handleFieldChange} maxLength={100} required />
+          </label>
+          <label>
+            Category
+            <select className="campus-text-control" name="category" value={form.category} onChange={handleFieldChange} required>
+              <option value="" disabled>Select a category</option>
+              {categories.map((category) => <option value={category} key={category}>{category}</option>)}
+            </select>
+          </label>
+          <label className="lost-report-field-full">
+            Description
+            <textarea className="campus-text-control" name="description" value={form.description} onChange={handleFieldChange} rows={3} maxLength={1000} required />
+          </label>
+          <label>
+            Location (from photo)
+            <input className="campus-text-control" name="location" value={form.location} onChange={handleFieldChange} maxLength={160} required placeholder="Automatically filled from GPS metadata" />
+          </label>
+          <label>
+            Date and time (from photo)
+            <input className="campus-text-control" name="lostAt" type="datetime-local" value={form.lostAt} onChange={handleFieldChange} required />
+          </label>
+        </div>
+
         <p className="lost-report-note" role="note">
-          The photo and GPS details are currently held in this form preview only. They are not uploaded or saved to your account yet.
+          EXIF capture time is read from the original photo. If the camera did not save GPS or time metadata, the relevant field must be entered manually. The photo and report are not uploaded or saved yet.
         </p>
       </div>
     </ModalDialog>
