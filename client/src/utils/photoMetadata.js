@@ -91,7 +91,17 @@ function parseExifBuffer(buffer) {
         latitude = latitudeParts[0] + latitudeParts[1] / 60 + latitudeParts[2] / 3600
         longitude = longitudeParts[0] + longitudeParts[1] / 60 + longitudeParts[2] / 3600
         if (latitudeRef === 'S') latitude *= -1
+        else if (latitudeRef !== 'N') latitude = null
         if (longitudeRef === 'W') longitude *= -1
+        else if (longitudeRef !== 'E') longitude = null
+
+        if (
+          !Number.isFinite(latitude) || !Number.isFinite(longitude)
+          || Math.abs(latitude) > 90 || Math.abs(longitude) > 180
+        ) {
+          latitude = null
+          longitude = null
+        }
       }
 
       const dateTime = typeof exif[0x9003] === 'string'
