@@ -15,6 +15,11 @@ export function errorHandler(error, _request, response, _next) {
     return
   }
 
+  if (error?.type === 'entity.too.large') {
+    response.status(413).json({ success: false, message: 'The uploaded photo is larger than the 10 MB limit.' })
+    return
+  }
+
   if (error?.type === 'entity.parse.failed') {
     response.status(400).json({
       success: false,
