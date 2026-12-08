@@ -70,18 +70,88 @@ export const register = asyncHandler(async (request, response) => {
   respondWithSession(response, user, 201, 'Account created successfully.')
 })
 
+const maxFailedLoginAttempts = 3
+const loginLockDurationMs = 3 * 60 * 1000
+
 export const login = asyncHandler(async (request, response) => {
   const { email, password } = request.validatedBody
-  const user = await User.findOne({ email }).select('+passwordHash')
+  const user = await User.findOne({ email }).select('+passwordHash +failedLoginAttempts +loginLockedUntil')
+
+  if (user?.loginLockedUntil && user.loginLockedUntil.getTime() > Date.now()) {
+    const retryAfterSeconds = Math.ceil((user.loginLockedUntil.getTime() - Date.now()) / 1000)
+    response.set('Retry-After', String(retryAfterSeconds))
+    throw new AppError(429, 'Too many incorrect login attempts. Please try again in 3 minutes.')
+  }
+
+  if (user?.loginLockedUntil && user.loginLockedUntil.getTime() <= Date.now()) {
+    await User.updateOne(
+      { _id: user._id, loginLockedUntil: user.loginLockedUntil },
+      { $set: { failedLoginAttempts: 0, loginLockedUntil: null } },
+    )
+    user.failedLoginAttempts = 0
+    user.loginLockedUntil = null
+  }
+
   const passwordMatches = await bcrypt.compare(
     password,
     user ? user.passwordHash : await dummyPasswordHash,
   )
 
   if (!user || !passwordMatches) {
+    if (user) {
+      const now = new Date()
+      const updatedUser = await User.findOneAndUpdate(
+        {
+          _id: user._id,
+          $or: [
+            { loginLockedUntil: null },
+            { loginLockedUntil: { $exists: false } },
+            { loginLockedUntil: { $lte: now } },
+          ],
+        },
+        [
+          {
+            $set: {
+              failedLoginAttempts: {
+                $add: [{ $ifNull: ['$failedLoginAttempts', 0] }, 1],
+              },
+            },
+          },
+          {
+            $set: {
+              loginLockedUntil: {
+                $cond: [
+                  { $gte: ['$failedLoginAttempts', maxFailedLoginAttempts] },
+                  new Date(now.getTime() + loginLockDurationMs),
+                  null,
+                ],
+              },
+            },
+          },
+        ],
+        { new: true, projection: { failedLoginAttempts: 1, loginLockedUntil: 1 } },
+      )
+
+      if (!updatedUser) {
+        const currentUser = await User.findById(user._id).select('+loginLockedUntil')
+        const retryAfterSeconds = Math.max(1, Math.ceil(((currentUser?.loginLockedUntil?.getTime() || Date.now() + loginLockDurationMs) - Date.now()) / 1000))
+        response.set('Retry-After', String(retryAfterSeconds))
+        throw new AppError(429, 'Too many incorrect login attempts. Please try again in 3 minutes.')
+      }
+
+      if (updatedUser.loginLockedUntil) {
+        response.set('Retry-After', String(Math.ceil((updatedUser.loginLockedUntil.getTime() - Date.now()) / 1000)))
+        throw new AppError(429, 'Too many incorrect login attempts. Please try again in 3 minutes.')
+      }
+    }
+
     throw new AppError(401, 'Email or password is incorrect.')
   }
 
+  await User.updateOne(
+    { _id: user._id },
+    { $set: { failedLoginAttempts: 0, loginLockedUntil: null } },
+  )
   respondWithSession(response, user, 200, 'Signed in successfully.')
 })
 
