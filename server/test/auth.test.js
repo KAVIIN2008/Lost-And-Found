@@ -5,6 +5,7 @@ import request from 'supertest'
 
 process.env.NODE_ENV = 'test'
 process.env.CLIENT_URL = 'http://localhost:5173'
+process.env.CLIENT_URLS = 'http://localhost:4173'
 process.env.JWT_SECRET = 'test-only-secret-with-more-than-thirty-two-characters'
 process.env.JWT_EXPIRES_IN = '1h'
 process.env.PORT = '5000'
@@ -537,4 +538,121 @@ test('locks an account for three minutes after three consecutive incorrect passw
     .select('+failedLoginAttempts +loginLockedUntil')
   assert.equal(resetUser.failedLoginAttempts, 0)
   assert.equal(resetUser.loginLockedUntil, null)
+})
+
+test('CSRF verification accepts every configured client origin and rejects untrusted origins', async () => {
+  const agent = request.agent(app)
+  const csrfToken = await getCsrfToken(agent)
+
+  await agent.post('/api/auth/logout')
+    .set('Origin', 'http://localhost:4173')
+    .set('X-CSRF-Token', csrfToken)
+    .send({})
+    .expect(401)
+
+  await agent.post('/api/auth/logout')
+    .set('Origin', 'http://localhost:9999')
+    .set('X-CSRF-Token', csrfToken)
+    .send({})
+    .expect(403)
+})
+
+test('handing over a found item rejects pending claims and claimed items cannot be reopened', async () => {
+  const ownerAgent = request.agent(app)
+  const ownerCsrf = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/login', {
+    email: student.email,
+    password: student.password,
+  }, ownerCsrf).expect(200)
+
+  const created = await postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name: 'Handover pending claim test',
+    category: 'Accessories',
+    description: 'A test item for pending claim cleanup.',
+    location: 'Main block',
+  }, ownerCsrf).expect(201)
+  const itemId = created.body.data.report.id
+
+  const claimantAgent = request.agent(app)
+  const claimantCsrf = await getCsrfToken(claimantAgent)
+  await postWithCsrf(claimantAgent, '/api/auth/register', {
+    fullName: 'Handover Claimant',
+    email: 'handover-claimant@example.com',
+    password: 'handover-password-123',
+    role: 'STUDENT',
+  }, claimantCsrf).expect(201)
+
+  await claimantAgent.post(`/api/items/${itemId}/claims`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(201)
+
+  await ownerAgent.patch(`/api/items/${itemId}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({ status: 'HANDED_OVER' })
+    .expect(200)
+
+  const received = await ownerAgent.get('/api/items/claims/received').expect(200)
+  const report = received.body.data.reports.find((entry) => entry.id === itemId)
+  assert.equal(report.claims[0].status, 'REJECTED')
+  assert.ok(report.claims[0].decidedAt)
+
+  await ownerAgent.patch(`/api/items/${itemId}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({ status: 'OPEN' })
+    .expect(200)
+
+  const reopened = await ownerAgent.get('/api/items/mine').expect(200)
+  assert.equal(reopened.body.data.reports.find((entry) => entry.id === itemId).status, 'OPEN')
+})
+
+test('a claimed item cannot be reopened or marked as handed over again', async () => {
+  const ownerAgent = request.agent(app)
+  const ownerCsrf = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/login', {
+    email: student.email,
+    password: student.password,
+  }, ownerCsrf).expect(200)
+
+  const created = await postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name: 'Claimed item transition guard',
+    category: 'Electronics',
+    description: 'Claimed item transition test.',
+    location: 'Library',
+  }, ownerCsrf).expect(201)
+  const itemId = created.body.data.report.id
+
+  const claimantAgent = request.agent(app)
+  const claimantCsrf = await getCsrfToken(claimantAgent)
+  await postWithCsrf(claimantAgent, '/api/auth/register', {
+    fullName: 'Transition Claimant',
+    email: 'transition-claimant@example.com',
+    password: 'transition-password-123',
+    role: 'STUDENT',
+  }, claimantCsrf).expect(201)
+
+  await claimantAgent.post(`/api/items/${itemId}/claims`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(201)
+
+  const received = await ownerAgent.get('/api/items/claims/received').expect(200)
+  const claim = received.body.data.reports.find((entry) => entry.id === itemId).claims[0]
+  await ownerAgent.patch(`/api/items/${itemId}/claims/${claim.id}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({})
+    .expect(200)
+
+  await ownerAgent.patch(`/api/items/${itemId}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({ status: 'OPEN' })
+    .expect(409)
 })
