@@ -74,7 +74,6 @@ function LostReportModal({ onClose, onCreated }) {
         setMetadataStatus('geocoding')
         try {
           const address = await reverseGeocode(metadata.latitude, metadata.longitude)
-        if (metadataRequest !== metadataRequestRef.current) return
           if (metadataRequest !== metadataRequestRef.current) return
           setForm((current) => ({ ...current, location: address.slice(0, 160) }))
           setMetadataStatus('complete')
@@ -82,6 +81,7 @@ function LostReportModal({ onClose, onCreated }) {
             ? 'Photo location and capture time were read and filled automatically.'
             : 'Photo location was read and filled automatically. The photo did not contain a capture time.')
         } catch (error) {
+          if (metadataRequest !== metadataRequestRef.current) return
           setMetadataStatus('partial')
           setMetadataMessage(error.message)
         }
