@@ -5,7 +5,7 @@ import Navbar from '../components/Navbar.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
 import ListingSkeleton from '../components/ListingSkeleton.jsx'
 const LostItemDetailsModal = lazy(() => import('../components/LostItemDetailsModal.jsx'))
-const ModalDialog = lazy(() => import('../components/ModalDialog.jsx'))
+const LostReportModal = lazy(() => import('../components/LostReportModal.jsx'))
 import campusBg from '../assets/campus-background.webp'
 import { usePublicItemReports } from '../hooks/usePublicItemReports.js'
 import './LostPage.css'
@@ -315,19 +315,7 @@ function LostPage() {
 
       {isReportModalOpen && (
         <Suspense fallback={<div className="modal-loading-fallback" role="status">Loading report form…</div>}>
-          <ModalDialog
-            className="lost-report-modal"
-            title="Report a lost item"
-            description="The reporting form is not available yet."
-            onClose={() => setIsReportModalOpen(false)}
-          >
-            <div className="lost-report-content">
-              <p>
-                For now, browse the reported items here. A report form will be
-                added in a future update.
-              </p>
-            </div>
-          </ModalDialog>
+          <LostReportModal onClose={() => setIsReportModalOpen(false)} />
         </Suspense>
       )}
     </div>
