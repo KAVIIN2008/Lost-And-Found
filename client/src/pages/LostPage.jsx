@@ -1,11 +1,12 @@
 
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Plus, Search, X } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
-import LostItemDetailsModal from '../components/LostItemDetailsModal.jsx'
-import ModalDialog from '../components/ModalDialog.jsx'
-import campusBg from '../assets/campus-background.jpg'
+import ListingSkeleton from '../components/ListingSkeleton.jsx'
+const LostItemDetailsModal = lazy(() => import('../components/LostItemDetailsModal.jsx'))
+const ModalDialog = lazy(() => import('../components/ModalDialog.jsx'))
+import campusBg from '../assets/campus-background.webp'
 import { usePublicItemReports } from '../hooks/usePublicItemReports.js'
 import './LostPage.css'
 
@@ -203,16 +204,7 @@ function LostPage() {
           </div>
 
           {isLoading ? (
-            <div
-              className="lost-empty-state"
-              role="status"
-              aria-live="polite"
-            >
-              <h3>Loading lost items…</h3>
-              <p>
-                Getting the latest reports from the campus community.
-              </p>
-            </div>
+            <ListingSkeleton label="Loading lost items" />
           ) : error ? (
             <div className="lost-empty-state" role="alert">
               <h3>Lost items could not be loaded.</h3>
@@ -313,26 +305,30 @@ function LostPage() {
       </main>
 
       {selectedItem && (
-        <LostItemDetailsModal
-          item={selectedItem}
-          onClose={() => setSelectedItem(null)}
-        />
+        <Suspense fallback={<div className="modal-loading-fallback" role="status">Loading item details…</div>}>
+          <LostItemDetailsModal
+            item={selectedItem}
+            onClose={() => setSelectedItem(null)}
+          />
+        </Suspense>
       )}
 
       {isReportModalOpen && (
-        <ModalDialog
-          className="lost-report-modal"
-          title="Report a lost item"
-          description="The reporting form is not available yet."
-          onClose={() => setIsReportModalOpen(false)}
-        >
-          <div className="lost-report-content">
-            <p>
-              For now, browse the reported items here. A report form will be
-              added in a future update.
-            </p>
-          </div>
-        </ModalDialog>
+        <Suspense fallback={<div className="modal-loading-fallback" role="status">Loading report form…</div>}>
+          <ModalDialog
+            className="lost-report-modal"
+            title="Report a lost item"
+            description="The reporting form is not available yet."
+            onClose={() => setIsReportModalOpen(false)}
+          >
+            <div className="lost-report-content">
+              <p>
+                For now, browse the reported items here. A report form will be
+                added in a future update.
+              </p>
+            </div>
+          </ModalDialog>
+        </Suspense>
       )}
     </div>
   )

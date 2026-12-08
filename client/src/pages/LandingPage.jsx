@@ -3,7 +3,7 @@ import FeatureStrip from '../components/FeatureStrip.jsx'
 import HeroSection from '../components/HeroSection.jsx'
 import LostFoundCards from '../components/LostFoundCards.jsx'
 import Navbar from '../components/Navbar.jsx'
-import campusBg from '../assets/campus-background.jpg'
+import campusBg from '../assets/campus-background.webp'
 
 function LandingPage() {
   return (

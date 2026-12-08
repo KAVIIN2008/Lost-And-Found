@@ -3,7 +3,7 @@ import { CalendarDays, CheckCircle2, ClipboardList, Handshake, MapPin, PackageSe
 import { createMyItemReport, getMyItemReports, updateMyItemReportStatus } from '../api/itemReports.js'
 import { useAuth } from '../auth/useAuth.js'
 import Navbar from '../components/Navbar.jsx'
-import campusBg from '../assets/campus-background.jpg'
+import campusBg from '../assets/campus-background.webp'
 import './AuthPages.css'
 
 const categories = ['Electronics', 'Bags', 'ID Cards', 'Books', 'Accessories', 'Other']

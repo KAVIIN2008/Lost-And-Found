@@ -1,4 +1,3 @@
-
 import { Buffer } from 'node:buffer'
 import { test, expect } from '@playwright/test'
 import { mockPublicItemListings } from './helpers.js'
@@ -12,19 +11,23 @@ test.describe('Found Items', () => {
   test('reports a failed public request and can retry to an empty state', async ({
     page,
   }) => {
-    // Load the page using the normal successful fixture first.
     await mockPublicItemListings(page, 'FOUND')
-    await page.goto('/found')
 
-    // Remove the successful fixture before testing the error.
-    await page.unroute(/\/api\/items\?/)
+    let searchRequests = 0
 
-    let requests = 0
-
+    // Register before navigation. Let the shared fixture handle the initial
+    // listing request, and fail only the deliberate search request.
     await page.route(/\/api\/items\?/, async (route) => {
-      requests += 1
+      const url = new URL(route.request().url())
 
-      if (requests === 1) {
+      if (url.searchParams.get('search') !== 'retry-test-item') {
+        await route.fallback()
+        return
+      }
+
+      searchRequests += 1
+
+      if (searchRequests === 1) {
         await route.fulfill({
           status: 502,
           contentType: 'application/json',
@@ -56,13 +59,19 @@ test.describe('Found Items', () => {
       })
     })
 
-    const failedResponsePromise = page.waitForResponse(
-      (response) =>
-        response.url().includes('/api/items?') &&
-        response.status() === 502,
-    )
+    await page.goto('/found')
 
-    // Trigger a fresh server-side search request.
+    // Wait for the lazy page and its initial API data before starting the
+    // failure scenario; this prevents the initial request consuming the mock.
+    await expect(page.locator('.found-item-card')).toHaveCount(6)
+
+    const failedResponsePromise = page.waitForResponse((response) => {
+      const url = new URL(response.url())
+      return url.pathname === '/api/items' &&
+        url.searchParams.get('search') === 'retry-test-item' &&
+        response.status() === 502
+    })
+
     await page
       .getByLabel('Search found items by name or description')
       .fill('retry-test-item')
@@ -72,12 +81,14 @@ test.describe('Found Items', () => {
     await expect(page.getByRole('alert')).toContainText(
       'Found listing temporarily unavailable.',
     )
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible()
 
-    const retryResponsePromise = page.waitForResponse(
-      (response) =>
-        response.url().includes('/api/items?') &&
-        response.status() === 200,
-    )
+    const retryResponsePromise = page.waitForResponse((response) => {
+      const url = new URL(response.url())
+      return url.pathname === '/api/items' &&
+        url.searchParams.get('search') === 'retry-test-item' &&
+        response.status() === 200
+    })
 
     await page.getByRole('button', { name: 'Try again' }).click()
 
@@ -89,7 +100,7 @@ test.describe('Found Items', () => {
       }),
     ).toBeVisible()
 
-    expect(requests).toBe(2)
+    expect(searchRequests).toBe(2)
   })
 
   test.describe('normal listing behaviour', () => {

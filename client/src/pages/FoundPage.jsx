@@ -1,11 +1,12 @@
 
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, Search, X } from 'lucide-react'
-import campusBg from '../assets/campus-background.jpg'
-import FoundReportModal from '../components/FoundReportModal.jsx'
-import FoundItemDetailsModal from '../components/FoundItemDetailsModal.jsx'
+import campusBg from '../assets/campus-background.webp'
+const FoundReportModal = lazy(() => import('../components/FoundReportModal.jsx'))
+const FoundItemDetailsModal = lazy(() => import('../components/FoundItemDetailsModal.jsx'))
 import LostItemCard from '../components/LostItemCard.jsx'
+import ListingSkeleton from '../components/ListingSkeleton.jsx'
 import Navbar from '../components/Navbar.jsx'
 import { usePublicItemReports } from '../hooks/usePublicItemReports.js'
 import { useAuth } from '../auth/useAuth.js'
@@ -228,16 +229,7 @@ function FoundPage() {
           </div>
 
           {isLoading ? (
-            <div
-              className="found-empty-state"
-              role="status"
-              aria-live="polite"
-            >
-              <h3>Loading found items…</h3>
-              <p>
-                Getting the latest reports from the campus community.
-              </p>
-            </div>
+            <ListingSkeleton label="Loading found items" />
           ) : error ? (
             <div className="found-empty-state" role="alert">
               <h3>Found items could not be loaded.</h3>
@@ -342,23 +334,27 @@ function FoundPage() {
       </main>
 
       {selectedItem && (
-        <FoundItemDetailsModal
-          item={selectedItem}
-          onClose={() => setSelectedItem(null)}
-          isAuthenticated={Boolean(user)}
-          onClaim={handleClaimItem}
-          onLogin={() => navigate('/login')}
-          isSubmittingClaim={isSubmittingClaim}
-          claimMessage={claimMessage}
-          claimError={claimError}
-        />
+        <Suspense fallback={<div className="modal-loading-fallback" role="status">Loading item details…</div>}>
+          <FoundItemDetailsModal
+            item={selectedItem}
+            onClose={() => setSelectedItem(null)}
+            isAuthenticated={Boolean(user)}
+            onClaim={handleClaimItem}
+            onLogin={() => navigate('/login')}
+            isSubmittingClaim={isSubmittingClaim}
+            claimMessage={claimMessage}
+            claimError={claimError}
+          />
+        </Suspense>
       )}
 
       {isReportModalOpen && (
-        <FoundReportModal
-          categories={categories}
-          onClose={() => setIsReportModalOpen(false)}
-        />
+        <Suspense fallback={<div className="modal-loading-fallback" role="status">Loading report form…</div>}>
+          <FoundReportModal
+            categories={categories}
+            onClose={() => setIsReportModalOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   )
