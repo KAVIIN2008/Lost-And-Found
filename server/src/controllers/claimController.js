@@ -149,23 +149,32 @@ export const approveClaimRequest = asyncHandler(async (request, response) => {
   assertObjectId(request.params.id, 'item ID')
   assertObjectId(request.params.claimId, 'claim request ID')
 
-  const report = await ItemReport.findOneAndUpdate(
-    {
-      _id: request.params.id,
-      owner: request.authUser._id,
-      type: 'FOUND',
-      status: 'OPEN',
-      claimRequests: {
-        $elemMatch: { _id: request.params.claimId, status: 'PENDING' },
-      },
+  const filter = {
+    _id: request.params.id,
+    owner: request.authUser._id,
+    type: 'FOUND',
+    status: 'OPEN',
+    claimRequests: {
+      $elemMatch: { _id: request.params.claimId, status: 'PENDING' },
     },
+  }
+  const pendingReport = await ItemReport.findOne(filter).select('claimRequests')
+  const pendingClaim = pendingReport?.claimRequests.id(request.params.claimId)
+
+  if (!pendingClaim) {
+    throw new AppError(409, 'This claim request has already been handled, or the item is no longer available.')
+  }
+
+  const decidedAt = new Date()
+  const report = await ItemReport.findOneAndUpdate(
+    filter,
     {
       $set: {
         status: 'CLAIMED',
-        claimedBy: undefined,
-        claimedAt: new Date(),
+        claimedBy: pendingClaim.claimant,
+        claimedAt: decidedAt,
         'claimRequests.$.status': 'APPROVED',
-        'claimRequests.$.decidedAt': new Date(),
+        'claimRequests.$.decidedAt': decidedAt,
       },
     },
     { new: true },
@@ -175,21 +184,15 @@ export const approveClaimRequest = asyncHandler(async (request, response) => {
     throw new AppError(409, 'This claim request has already been handled, or the item is no longer available.')
   }
 
-  const approvedClaim = report.claimRequests.id(request.params.claimId)
-  if (!approvedClaim) throw new AppError(409, 'The claim request could not be found.')
-
-  report.claimedBy = approvedClaim.claimant
-  await report.save()
-
   await ItemReport.updateOne(
     { _id: report._id },
     {
       $set: {
         'claimRequests.$[other].status': 'REJECTED',
-        'claimRequests.$[other].decidedAt': new Date(),
+        'claimRequests.$[other].decidedAt': decidedAt,
       },
     },
-    { arrayFilters: [{ 'other.status': 'PENDING', 'other._id': { $ne: approvedClaim._id } }] },
+    { arrayFilters: [{ 'other.status': 'PENDING', 'other._id': { $ne: pendingClaim._id } }] },
   )
 
   response.json({
