@@ -30,7 +30,7 @@ export const getPublicItemPhoto = asyncHandler(async (request, response) => {
   if (!mongoose.isValidObjectId(request.params.photoId)) {
     throw new AppError(404, 'This item photo was not found.')
   }
-  const photo = await ItemPhoto.findById(request.params.photoId).select('contentType data')
+  const photo = await ItemPhoto.findOne({ _id: request.params.photoId, usedAt: { $ne: null } }).select('contentType data')
   if (!photo) throw new AppError(404, 'This item photo was not found.')
 
   response.set({
