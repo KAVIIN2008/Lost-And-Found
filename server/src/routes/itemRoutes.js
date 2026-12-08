@@ -1,4 +1,4 @@
-import { Router } from 'express'
+import express, { Router } from 'express'
 import {
   createItemReport,
   listPublicItemReports,
@@ -12,6 +12,7 @@ import {
   updateItemReportStatusSchema,
 } from '../validators/itemReportValidator.js'
 import { AppError } from '../utils/AppError.js'
+import { getPublicItemPhoto, uploadItemPhoto } from '../controllers/itemPhotoController.js'
 import {
   approveClaimRequest,
   listClaimRequestsForReport,
@@ -58,8 +59,10 @@ function validateQuery(schema) {
 }
 
 router.get('/', validateQuery(publicItemReportQuerySchema), listPublicItemReports)
+router.get('/photos/:photoId', getPublicItemPhoto)
 
 router.use(requireAuth)
+router.post('/photos', verifyCsrf, express.raw({ type: 'image/jpeg', limit: '10mb' }), uploadItemPhoto)
 router.get('/mine', listMyItemReports)
 router.get('/claimed/mine', listMyClaimedItems)
 router.get('/claims/received', listReceivedClaimRequests)
