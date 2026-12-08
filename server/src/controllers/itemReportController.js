@@ -102,26 +102,39 @@ export const listPublicItemReports = asyncHandler(async (request, response) => {
 export const createItemReport = asyncHandler(async (request, response) => {
   const { type, name, category, description, location, reportedAt, photoId } = request.validatedBody
   let photo = null
-  if (photoId) {
-    photo = await ItemPhoto.findOne({ _id: photoId, owner: request.authUser._id, usedAt: null })
-    if (!photo) throw new AppError(400, 'The uploaded photo is invalid, expired, or already attached to another report.')
-  }
-  const report = await ItemReport.create({
-    owner: request.authUser._id,
-    type,
-    name,
-    category,
-    description,
-    location,
-    photo: photo?._id ?? null,
-    reportedAt: reportedAt ? new Date(reportedAt) : new Date(),
-    status: 'OPEN',
-  })
 
-  if (photo) {
-    photo.usedAt = new Date()
-    photo.expiresAt = null
-    await photo.save()
+  if (photoId) {
+    photo = await ItemPhoto.findOneAndUpdate(
+      { _id: photoId, owner: request.authUser._id, usedAt: null },
+      { $set: { usedAt: new Date(), expiresAt: null } },
+      { new: true },
+    )
+    if (!photo) {
+      throw new AppError(400, 'The uploaded photo is invalid, expired, or already attached to another report.')
+    }
+  }
+
+  let report
+  try {
+    report = await ItemReport.create({
+      owner: request.authUser._id,
+      type,
+      name,
+      category,
+      description,
+      location,
+      photo: photo?._id ?? null,
+      reportedAt: reportedAt ? new Date(reportedAt) : new Date(),
+      status: 'OPEN',
+    })
+  } catch (error) {
+    if (photo) {
+      await ItemPhoto.updateOne(
+        { _id: photo._id, usedAt: photo.usedAt },
+        { $set: { usedAt: null, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } },
+      )
+    }
+    throw error
   }
 
   response.status(201).json({
