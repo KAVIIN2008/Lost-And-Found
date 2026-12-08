@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, MapPin, RotateCcw, Trash2, Upload } from 'lucide-react'
+import { Camera, RotateCcw, Trash2, Upload } from 'lucide-react'
 import ModalDialog from './ModalDialog.jsx'
 import { readPhotoMetadata, reverseGeocode } from '../utils/photoMetadata.js'
+import { createMyItemReport, uploadItemPhoto } from '../api/itemReports.js'
 
 const maximumImageSize = 10 * 1024 * 1024
 const categories = ['Electronics', 'Bags', 'ID Cards', 'Books', 'Accessories', 'Other']
 
-function LostReportModal({ onClose }) {
+function LostReportModal({ onClose, onCreated }) {
   const [image, setImage] = useState(null)
   const [previewUrl, setPreviewUrl] = useState('')
   const [imageError, setImageError] = useState('')
   const [metadataStatus, setMetadataStatus] = useState('idle')
   const [metadataMessage, setMetadataMessage] = useState('')
+  const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [form, setForm] = useState({
     name: '',
     category: '',
@@ -98,6 +101,31 @@ function LostReportModal({ onClose }) {
     setForm((current) => ({ ...current, location: '', lostAt: '' }))
   }
 
+  const handleSubmit = async (event) => {
+    event.preventDefault()
+    if (!image || isSubmitting) return
+    setIsSubmitting(true)
+    setSubmitError('')
+    try {
+      const photoId = await uploadItemPhoto(image)
+      await createMyItemReport({
+        type: 'LOST',
+        name: form.name,
+        category: form.category,
+        description: form.description,
+        location: form.location,
+        reportedAt: new Date(form.lostAt).toISOString(),
+        photoId,
+      })
+      onCreated?.()
+      onClose()
+    } catch (error) {
+      setSubmitError(error.message || 'The report could not be saved. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   const handleFieldChange = (event) => {
     const { name, value } = event.target
     setForm((current) => ({ ...current, [name]: value }))
@@ -110,7 +138,7 @@ function LostReportModal({ onClose }) {
       description="Upload the original geotagged photo. We will read its GPS location and capture time automatically."
       onClose={onClose}
     >
-      <div className="lost-report-content">
+      <form className="lost-report-content" onSubmit={handleSubmit}>
         <section className="lost-report-photo" aria-labelledby="lost-report-photo-heading">
           <div className="lost-report-section-heading">
             <h3 id="lost-report-photo-heading">Geotagged item photo</h3>
@@ -182,9 +210,15 @@ function LostReportModal({ onClose }) {
         </div>
 
         <p className="lost-report-note" role="note">
-          EXIF capture time is read from the original photo. If the camera did not save GPS or time metadata, the relevant field must be entered manually. The photo and report are not uploaded or saved yet.
+          EXIF data is read before upload. The saved image is re-encoded to remove embedded GPS metadata; the readable location and capture time remain attached to your report. If metadata is missing, enter those fields manually.
         </p>
-      </div>
+        {submitError && <p className="lost-report-error" role="alert">{submitError}</p>}
+        <div className="lost-report-submit-row">
+          <button className="lost-report-submit" type="submit" disabled={!image || isSubmitting || metadataStatus === 'reading' || metadataStatus === 'geocoding'}>
+            {isSubmitting ? 'Saving report…' : 'Submit lost report'}
+          </button>
+        </div>
+      </form>
     </ModalDialog>
   )
 }
