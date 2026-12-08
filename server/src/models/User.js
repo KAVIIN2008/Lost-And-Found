@@ -33,6 +33,17 @@ const userSchema = new mongoose.Schema(
       required: true,
       immutable: true,
     },
+    failedLoginAttempts: {
+      type: Number,
+      default: 0,
+      min: 0,
+      select: false,
+    },
+    loginLockedUntil: {
+      type: Date,
+      default: null,
+      select: false,
+    },
     profileImageUrl: {
       type: String,
       trim: true,
