@@ -271,6 +271,7 @@
   margin-bottom: 7px;
 }
 
+.account-reports-heading h1,
 .account-reports-heading h2 {
   margin: 0;
   font-size: clamp(23px, 3vw, 29px);
@@ -802,4 +803,88 @@
 .auth-page-shell {
   --auth-heading-font: var(--font-display);
   --auth-body-font: var(--font-ui);
+}
+
+.claim-request-list {
+  display: grid;
+  gap: 9px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #ece8df;
+}
+
+.claim-request-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px;
+  border: 1px solid #e8e2d8;
+  border-radius: 11px;
+  background: #faf8f2;
+}
+
+.claim-request-row > div:first-child {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.claim-request-row strong {
+  color: #1b3b3f;
+  font-size: 12px;
+}
+
+.claim-request-row span:not(.account-report-status) {
+  color: #6a7770;
+  font-size: 10px;
+}
+
+.claim-request-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 7px;
+}
+
+.claim-request-actions button {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: 1px solid #ceddce;
+  border-radius: 8px;
+  color: #315e4b;
+  background: #f0f5ee;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.claim-request-actions button:last-child {
+  border-color: #ead9d0;
+  color: #985b43;
+  background: #fff4ee;
+}
+
+.claim-request-actions button:disabled {
+  cursor: wait;
+  opacity: .6;
+}
+
+.claim-request-actions svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (max-width: 520px) {
+  .claim-request-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .claim-request-actions button {
+    flex: 1;
+    justify-content: center;
+  }
 }
