@@ -141,6 +141,37 @@ describe('CampusFind authentication pages', () => {
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/incorrect/i))
   })
 
+  it('shows the three-minute lockout message returned by the login API', async () => {
+    const fetchMock = installFetchMock(student)
+    fetchMock.mockImplementation(async (url) => {
+      const path = new URL(url, window.location.origin).pathname
+      if (path === '/api/auth/me') {
+        return Response.json({ success: false, message: 'Authentication is required.' }, { status: 401 })
+      }
+      if (path === '/api/auth/csrf') {
+        return Response.json({ success: true, data: { csrfToken: 'test-csrf-token' } })
+      }
+      return Response.json(
+        { success: false, message: 'Too many incorrect login attempts. Please try again in 3 minutes.' },
+        { status: 429 },
+      )
+    })
+
+    render(
+      <AuthProvider>
+        <MemoryRouter initialEntries={['/login']}>
+          <Routes><Route path="/login" element={<AuthPage mode="login" />} /></Routes>
+        </MemoryRouter>
+      </AuthProvider>,
+    )
+    await screen.findByRole('heading', { name: 'Welcome back.' })
+    fireEvent.change(screen.getByLabelText('Email address'), { target: { value: student.email } })
+    fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'bad-password-123' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Login' }))
+
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/try again in 3 minutes/i))
+  })
+
   it('restores a Faculty profile from the persistent authenticated session', async () => {
     installFetchMock(faculty, true)
     render(
