@@ -1907,3 +1907,44 @@
     grid-column: auto;
   }
 }
+
+
+.lost-report-submit-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 4px;
+}
+
+.lost-report-submit {
+  min-height: 44px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 10px;
+  color: #fffdf8;
+  background: #1c5553;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.lost-report-submit:hover:not(:disabled) {
+  background: #164442;
+}
+
+.lost-report-submit:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.lost-report-submit:focus-visible {
+  outline: 3px solid #71908a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .lost-report-submit-row,
+  .lost-report-submit {
+    width: 100%;
+  }
+}
