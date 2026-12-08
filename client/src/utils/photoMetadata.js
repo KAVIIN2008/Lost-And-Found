@@ -109,17 +109,17 @@ function parseExifBuffer(buffer) {
         : typeof ifd0[0x0132] === 'string'
           ? ifd0[0x0132]
           : null
-      const dateMatch = dateTime?.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/)
+      const dateMatch = dateTime?.match(/^(\\d{4}):(\\d{2}):(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2})$/)
       const offsetTime = typeof exif[0x9011] === 'string' ? exif[0x9011].trim() : ''
       let capturedAt = dateMatch
-        ? \`\${dateMatch[1]}-\${dateMatch[2]}-\${dateMatch[3]}T\${dateMatch[4]}:\${dateMatch[5]}:\${dateMatch[6]}\`
+        ? dateMatch[1] + '-' + dateMatch[2] + '-' + dateMatch[3] + 'T' + dateMatch[4] + ':' + dateMatch[5] + ':' + dateMatch[6]
         : null
 
-      if (capturedAt && /^[+-]\d{2}:\d{2}$/.test(offsetTime)) {
-        const absoluteCaptureTime = new Date(\`\${capturedAt}\${offsetTime}\`)
+      if (capturedAt && /^[+-]\\d{2}:\\d{2}$/.test(offsetTime)) {
+        const absoluteCaptureTime = new Date(capturedAt + offsetTime)
         if (!Number.isNaN(absoluteCaptureTime.getTime())) {
           const pad = (value) => String(value).padStart(2, '0')
-          capturedAt = \`\${absoluteCaptureTime.getFullYear()}-\${pad(absoluteCaptureTime.getMonth() + 1)}-\${pad(absoluteCaptureTime.getDate())}T\${pad(absoluteCaptureTime.getHours())}:\${pad(absoluteCaptureTime.getMinutes())}:\${pad(absoluteCaptureTime.getSeconds())}\`
+          capturedAt = absoluteCaptureTime.getFullYear() + '-' + pad(absoluteCaptureTime.getMonth() + 1) + '-' + pad(absoluteCaptureTime.getDate()) + 'T' + pad(absoluteCaptureTime.getHours()) + ':' + pad(absoluteCaptureTime.getMinutes()) + ':' + pad(absoluteCaptureTime.getSeconds())
         }
       }
       return { latitude, longitude, capturedAt, hasGps: latitude !== null && longitude !== null }
