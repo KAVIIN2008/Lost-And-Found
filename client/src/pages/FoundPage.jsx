@@ -119,7 +119,7 @@ function FoundPage() {
             <button
               className="found-report-trigger"
               type="button"
-              onClick={() => setIsReportModalOpen(true)}
+              onClick={() => user ? setIsReportModalOpen(true) : navigate('/login')}
             >
               <Camera aria-hidden="true" />
               Report Found Item
