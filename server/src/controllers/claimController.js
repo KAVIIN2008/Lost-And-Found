@@ -148,6 +148,8 @@ export const listClaimRequestsForReport = asyncHandler(async (request, response)
 export const approveClaimRequest = asyncHandler(async (request, response) => {
   assertObjectId(request.params.id, 'item ID')
   assertObjectId(request.params.claimId, 'claim request ID')
+  const isReportOwner = await ItemReport.exists({ _id: request.params.id, owner: request.authUser._id, type: 'FOUND' })
+  if (!isReportOwner) throw new AppError(404, 'This found report was not found in your account.')
 
   const filter = {
     _id: request.params.id,
@@ -205,6 +207,8 @@ export const approveClaimRequest = asyncHandler(async (request, response) => {
 export const rejectClaimRequest = asyncHandler(async (request, response) => {
   assertObjectId(request.params.id, 'item ID')
   assertObjectId(request.params.claimId, 'claim request ID')
+  const isReportOwner = await ItemReport.exists({ _id: request.params.id, owner: request.authUser._id, type: 'FOUND' })
+  if (!isReportOwner) throw new AppError(404, 'This found report was not found in your account.')
 
   const report = await ItemReport.findOneAndUpdate(
     {
