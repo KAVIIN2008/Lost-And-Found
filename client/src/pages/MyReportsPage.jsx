@@ -219,9 +219,13 @@ function MyReportsPage() {
                   const isUpdating = updatingReportId === report.id
                   return (
                     <article className="account-report-card" key={report.id}>
-                      <div className={`account-report-icon ${report.type === 'LOST' ? 'is-lost' : 'is-found'}`}>
-                        {report.type === 'LOST' ? <Search aria-hidden="true" /> : <PackageSearch aria-hidden="true" />}
-                      </div>
+                      {report.image ? (
+                        <img className="account-report-photo" src={report.image} alt={report.imageAlt || `Photo of ${report.name}`} loading="lazy" />
+                      ) : (
+                        <div className={`account-report-icon ${report.type === 'LOST' ? 'is-lost' : 'is-found'}`}>
+                          {report.type === 'LOST' ? <Search aria-hidden="true" /> : <PackageSearch aria-hidden="true" />}
+                        </div>
+                      )}
                       <div className="account-report-main">
                         <div className="account-report-title-row">
                           <div>
