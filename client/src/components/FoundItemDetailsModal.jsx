@@ -50,10 +50,10 @@ function FoundItemDetailsModal({ item, onClose, onClaim, onLogin, isAuthenticate
             <button
               type="button"
               onClick={isAuthenticated ? onClaim : onLogin}
-              disabled={isSubmittingClaim || item.status === 'CLAIMED'}
+              disabled={isSubmittingClaim || item.status === 'CLAIMED' || Boolean(claimMessage)}
               aria-describedby="claim-pending-note"
             >
-              {isSubmittingClaim ? 'Sending request…' : isAuthenticated ? 'Request to Claim' : 'Sign in to Claim'}
+              {isSubmittingClaim ? 'Sending request…' : claimMessage ? 'Request Sent' : isAuthenticated ? 'Request to Claim' : 'Sign in to Claim'}
             </button>
             <p id="claim-pending-note">
               {claimMessage || 'The reporter will review your request before ownership is transferred.'}
