@@ -703,6 +703,16 @@ test('authenticated photo upload attaches a sanitized JPEG to the public lost-it
 
   const storedPhoto = await ItemPhoto.findById(photoId)
   assert.ok(storedPhoto.usedAt instanceof Date)
+
+  await postWithCsrf(agent, '/api/items', {
+    type: 'LOST',
+    name: 'Photo reuse must fail',
+    category: 'Accessories',
+    description: 'A second report cannot reuse the same upload.',
+    location: 'Main library',
+    reportedAt: new Date().toISOString(),
+    photoId,
+  }, csrfToken).expect(400)
 })
 
 test('item photo upload rejects unauthenticated, invalid-content, and oversized requests', async () => {
