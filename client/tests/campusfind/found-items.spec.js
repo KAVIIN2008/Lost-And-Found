@@ -179,7 +179,7 @@ test.describe('Found Items', () => {
       )
     })
 
-    test('found item details explain the current ownership-verification limitation', async ({
+    test('found item details direct signed-out visitors to sign in before claiming', async ({
       page,
     }) => {
       await page
@@ -192,11 +192,11 @@ test.describe('Found Items', () => {
 
       await expect(dialog).toBeVisible()
       await expect(dialog).toContainText('Ownership verification')
-      await expect(dialog).toContainText('not available yet')
+      await expect(dialog).toContainText('Submit a claim request')
 
       await expect(
-        dialog.getByRole('button', { name: 'Claim Item' }),
-      ).toBeDisabled()
+        dialog.getByRole('button', { name: 'Sign in to Claim' }),
+      ).toBeEnabled()
     })
 
     test('found report modal rejects a non-image file', async ({ page }) => {
