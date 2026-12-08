@@ -1,7 +1,6 @@
 import mongoose from 'mongoose'
 import ItemReport from '../models/ItemReport.js'
 import ItemPhoto from '../models/ItemPhoto.js'
-import ItemPhoto from '../models/ItemPhoto.js'
 import { AppError } from '../utils/AppError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
@@ -118,12 +117,6 @@ export const createItemReport = asyncHandler(async (request, response) => {
     reportedAt: reportedAt ? new Date(reportedAt) : new Date(),
     status: 'OPEN',
   })
-
-  if (photo) {
-    photo.usedAt = new Date()
-    photo.expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
-    await photo.save()
-  }
 
   if (photo) {
     photo.usedAt = new Date()
