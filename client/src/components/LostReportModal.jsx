@@ -27,6 +27,32 @@ function LostReportModal({ onClose }) {
       return
     }
 
+    setLocationStatus('requesting')
+    setLocationError('')
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setLocation({
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy,
+          capturedAt: new Date(position.timestamp).toISOString(),
+        })
+        setLocationStatus('granted')
+      },
+      (error) => {
+        setLocationStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'error')
+        setLocationError(
+          error.code === error.PERMISSION_DENIED
+            ? 'Location permission was denied. Allow it in your browser settings and try again.'
+            : error.code === error.POSITION_UNAVAILABLE
+              ? 'Your device could not determine its current location.'
+              : 'The location request timed out. Please try again.',
+        )
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    )
+  }
+
   const handleImageChange = (event) => {
     const [file] = event.target.files ?? []
     event.target.value = ''
@@ -58,7 +84,11 @@ function LostReportModal({ onClose }) {
       return ''
     })
     setImageError('')
+    setLocation(null)
+    setLocationStatus('idle')
+    setLocationError('')
   }
+
   return (
     <ModalDialog
       className="lost-report-modal"
