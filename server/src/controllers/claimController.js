@@ -78,7 +78,7 @@ export const submitClaimRequest = asyncHandler(async (request, response) => {
         },
       },
     },
-    { new: true, runValidators: true },
+    { new: true },
   )
 
   if (!updated) {
@@ -183,7 +183,6 @@ export const approveClaimRequest = asyncHandler(async (request, response) => {
     },
     {
       new: true,
-      runValidators: true,
       arrayFilters: [
         { 'approved._id': pendingClaim._id, 'approved.status': 'PENDING' },
         { 'other.status': 'PENDING', 'other._id': { $ne: pendingClaim._id } },
