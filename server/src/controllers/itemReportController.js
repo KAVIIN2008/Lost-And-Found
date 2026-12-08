@@ -13,6 +13,8 @@ function serializeReport(report) {
     location: report.location,
     reportedAt: report.reportedAt,
     status: report.status,
+    claimedAt: report.claimedAt ?? null,
+    pendingClaimCount: (report.claimRequests ?? []).filter((claim) => claim.status === 'PENDING').length,
     createdAt: report.createdAt,
     updatedAt: report.updatedAt,
   }
