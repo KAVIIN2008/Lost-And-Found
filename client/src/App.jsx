@@ -2,6 +2,8 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
 import AccountPage from './pages/AccountPage.jsx'
+import ClaimedItemsPage from './pages/ClaimedItemsPage.jsx'
+import ClaimRequestsPage from './pages/ClaimRequestsPage.jsx'
 import AuthPage from './pages/AuthPage.jsx'
 import FoundPage from './pages/FoundPage.jsx'
 import LandingPage from './pages/LandingPage.jsx'
@@ -16,6 +18,8 @@ function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/lost" element={<LostPage />} />
           <Route path="/found" element={<FoundPage />} />
+          <Route path="/claimed" element={<ProtectedRoute><ClaimedItemsPage /></ProtectedRoute>} />
+          <Route path="/claims" element={<ProtectedRoute><ClaimRequestsPage /></ProtectedRoute>} />
           <Route path="/login" element={<AuthPage mode="login" />} />
           <Route path="/register" element={<AuthPage mode="register" />} />
           <Route
