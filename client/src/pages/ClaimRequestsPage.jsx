@@ -77,7 +77,7 @@ function ClaimRequestsPage() {
             <div className="account-report-list">
               {reports.map((report) => (
                 <article className="account-report-card" key={report.id}>
-                  <div className="account-report-icon is-found"><PackageSearch aria-hidden="true" /></div>
+                  {report.image ? <img className="account-report-photo" src={report.image} alt={report.imageAlt || `Photo of ${report.name}`} loading="lazy" /> : <div className="account-report-icon is-found"><PackageSearch aria-hidden="true" /></div>}
                   <div className="account-report-main">
                     <div className="account-report-title-row">
                       <div><span className="account-report-type is-found">FOUND ITEM</span><h2>{report.name}</h2></div>
