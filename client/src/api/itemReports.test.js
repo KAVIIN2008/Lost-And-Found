@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getFoundItems, getLostItems, getPublicItemReports } from './itemReports.js'
+import { formatPublicReport, getFoundItems, getLostItems, getPublicItemReports } from './itemReports.js'
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -46,4 +46,19 @@ describe('public item report API', () => {
     vi.stubGlobal('fetch', vi.fn(async () => Response.json({ success: true, data: {} })))
     await expect(getPublicItemReports({ type: 'FOUND' })).rejects.toThrow('response was incomplete')
   })
+
+  it('keeps the saved photo URL and accessible alt text in public report formatting', () => {
+    const report = formatPublicReport({
+      id: 'report-1',
+      name: 'Blue backpack',
+      image: '/api/items/photos/photo-1',
+      imageAlt: 'Photo of Blue backpack',
+      reportedAt: '2026-12-01T10:00:00.000Z',
+    })
+
+    expect(report.image).toBe('/api/items/photos/photo-1')
+    expect(report.imageAlt).toBe('Photo of Blue backpack')
+    expect(report.reportedDate).not.toBe('Date unavailable')
+  })
+
 })
