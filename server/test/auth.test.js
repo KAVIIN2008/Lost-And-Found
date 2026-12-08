@@ -364,6 +364,51 @@ test('protects item reports from requests without a signed-in session', async ()
   await request(app).get('/api/items/mine').expect(401)
 })
 
+test('rejects invalid item and claim ObjectIds with a clear 400 response', async () => {
+  const ownerAgent = request.agent(app)
+  const csrfToken = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/register', {
+    ...student,
+    email: 'invalid-id-owner@example.com',
+  }, csrfToken).expect(201)
+
+  const created = await postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name: 'Invalid identifier fixture',
+    category: 'Accessories',
+    description: 'A report used to test invalid route identifiers.',
+    location: 'Student center',
+  }, csrfToken).expect(201)
+  const itemId = created.body.data.report.id
+
+  const invalidItem = await ownerAgent.get('/api/items/not-an-object-id/claims').expect(400)
+  assert.equal(invalidItem.body.success, false)
+  assert.match(invalidItem.body.message, /item ID is invalid/i)
+
+  await ownerAgent
+    .post('/api/items/not-an-object-id/claims')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({})
+    .expect(400)
+
+  const invalidClaim = await ownerAgent
+    .patch(`/api/items/${itemId}/claims/not-an-object-id/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({})
+    .expect(400)
+  assert.equal(invalidClaim.body.success, false)
+  assert.match(invalidClaim.body.message, /claim request ID is invalid/i)
+
+  await ownerAgent
+    .patch(`/api/items/${itemId}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({ status: 'HANDED_OVER' })
+    .expect(200)
+})
+
 test('public listings are unauthenticated, type-scoped, open-only, and omit private account fields', async () => {
   const owner = await User.findOne({ email: student.email })
   const fixtures = [
@@ -465,6 +510,13 @@ test('claim requests are owner-reviewed, approval atomically removes the item fr
     location: 'Library entrance',
   }, ownerCsrf).expect(201)
   const itemId = created.body.data.report.id
+
+  await ownerAgent
+    .post(`/api/items/${itemId}/claims`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({})
+    .expect(403)
 
   const claimantAgent = request.agent(app)
   const claimantCsrf = await getCsrfToken(claimantAgent)
@@ -624,6 +676,13 @@ test('only the original reporter can review claims and rejected requests leave a
 
   const received = await ownerAgent.get('/api/items/claims/received').expect(200)
   const claim = received.body.data.reports.find((report) => report.id === itemId).claims[0]
+
+  await claimantAgent
+    .patch(`/api/items/${itemId}/claims/${claim.id}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(404)
 
   await claimantAgent
     .patch(`/api/items/${itemId}/claims/${claim.id}/reject`)
