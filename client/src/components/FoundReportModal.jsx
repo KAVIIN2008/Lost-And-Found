@@ -201,7 +201,7 @@ function FoundReportModal({ categories, onClose, onCreated }) {
         </div>
 
         <p className="found-report-backend-note">
-          The original photo is processed to read EXIF first, then re-encoded without embedded GPS metadata before upload. Your report and readable location are saved securely.
+          The original photo is processed to read EXIF first, then re-encoded without embedded GPS metadata before upload. GPS coordinates are sent to the OpenStreetMap-based Photon service to look up the readable address.
         </p>
         {reportError && <p className="found-report-error" role="alert">{reportError}</p>}
         <button className="found-report-submit" type="submit" disabled={!image || isSubmitting || metadataStatus === 'reading' || metadataStatus === 'geocoding'}>
