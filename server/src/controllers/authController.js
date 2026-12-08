@@ -73,6 +73,11 @@ export const register = asyncHandler(async (request, response) => {
 const maxFailedLoginAttempts = 3
 const loginLockDurationMs = 3 * 60 * 1000
 
+function loginLockMessage(retryAfterSeconds) {
+  const minutes = Math.ceil(retryAfterSeconds / 60)
+  return `Too many incorrect login attempts. Please try again in ${minutes} minute${minutes === 1 ? '' : 's'}.`
+}
+
 export const login = asyncHandler(async (request, response) => {
   const { email, password } = request.validatedBody
   const user = await User.findOne({ email }).select('+passwordHash +failedLoginAttempts +loginLockedUntil')
@@ -80,7 +85,7 @@ export const login = asyncHandler(async (request, response) => {
   if (user?.loginLockedUntil && user.loginLockedUntil.getTime() > Date.now()) {
     const retryAfterSeconds = Math.ceil((user.loginLockedUntil.getTime() - Date.now()) / 1000)
     response.set('Retry-After', String(retryAfterSeconds))
-    throw new AppError(429, 'Too many incorrect login attempts. Please try again in 3 minutes.')
+    throw new AppError(429, loginLockMessage(retryAfterSeconds))
   }
 
   if (user?.loginLockedUntil && user.loginLockedUntil.getTime() <= Date.now()) {
