@@ -19,7 +19,6 @@ function ClaimRequestsPage() {
   const [busyClaimId, setBusyClaimId] = useState('')
 
   const loadRequests = useCallback(async () => {
-    setError('')
     try {
       setReports(await getReceivedClaimRequests())
     } catch (requestError) {
