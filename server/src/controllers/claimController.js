@@ -175,27 +175,25 @@ export const approveClaimRequest = asyncHandler(async (request, response) => {
         status: 'CLAIMED',
         claimedBy: pendingClaim.claimant,
         claimedAt: decidedAt,
-        'claimRequests.$.status': 'APPROVED',
-        'claimRequests.$.decidedAt': decidedAt,
+        'claimRequests.$[approved].status': 'APPROVED',
+        'claimRequests.$[approved].decidedAt': decidedAt,
+        'claimRequests.$[other].status': 'REJECTED',
+        'claimRequests.$[other].decidedAt': decidedAt,
       },
     },
-    { new: true },
+    {
+      new: true,
+      runValidators: true,
+      arrayFilters: [
+        { 'approved._id': pendingClaim._id, 'approved.status': 'PENDING' },
+        { 'other.status': 'PENDING', 'other._id': { $ne: pendingClaim._id } },
+      ],
+    },
   )
 
   if (!report) {
     throw new AppError(409, 'This claim request has already been handled, or the item is no longer available.')
   }
-
-  await ItemReport.updateOne(
-    { _id: report._id },
-    {
-      $set: {
-        'claimRequests.$[other].status': 'REJECTED',
-        'claimRequests.$[other].decidedAt': decidedAt,
-      },
-    },
-    { arrayFilters: [{ 'other.status': 'PENDING', 'other._id': { $ne: pendingClaim._id } }] },
-  )
 
   response.json({
     success: true,
