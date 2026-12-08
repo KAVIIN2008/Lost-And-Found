@@ -482,3 +482,59 @@ test('only the original reporter can review claims and rejected requests leave a
   assert.equal(publicListing.body.data.reports.length, 1)
   assert.equal(publicListing.body.data.reports[0].status, 'OPEN')
 })
+
+
+test('locks an account for three minutes after three consecutive incorrect passwords and resets after a successful login', async () => {
+  const agent = request.agent(app)
+  const csrfToken = await getCsrfToken(agent)
+  const lockoutUser = {
+    fullName: 'Lockout Test Student',
+    email: 'login-lockout@example.com',
+    password: 'correct-password-123',
+    role: 'STUDENT',
+  }
+
+  await postWithCsrf(agent, '/api/auth/register', lockoutUser, csrfToken).expect(201)
+
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    await postWithCsrf(agent, '/api/auth/login', {
+      email: lockoutUser.email,
+      password: 'incorrect-password',
+    }, csrfToken).expect(401)
+  }
+
+  const thirdAttempt = await postWithCsrf(agent, '/api/auth/login', {
+    email: lockoutUser.email,
+    password: 'incorrect-password',
+  }, csrfToken).expect(429)
+
+  assert.match(thirdAttempt.body.message, /3 minutes/i)
+  assert.ok(Number(thirdAttempt.headers['retry-after']) > 0)
+  assert.ok(Number(thirdAttempt.headers['retry-after']) <= 180)
+
+  await postWithCsrf(agent, '/api/auth/login', {
+    email: lockoutUser.email,
+    password: lockoutUser.password,
+  }, csrfToken).expect(429)
+
+  const storedLockedUser = await User.findOne({ email: lockoutUser.email })
+    .select('+failedLoginAttempts +loginLockedUntil')
+  assert.equal(storedLockedUser.failedLoginAttempts, 3)
+  assert.ok(storedLockedUser.loginLockedUntil instanceof Date)
+  assert.ok(storedLockedUser.loginLockedUntil.getTime() > Date.now())
+
+  await User.updateOne(
+    { _id: storedLockedUser._id },
+    { $set: { loginLockedUntil: new Date(Date.now() - 1000) } },
+  )
+
+  await postWithCsrf(agent, '/api/auth/login', {
+    email: lockoutUser.email,
+    password: lockoutUser.password,
+  }, csrfToken).expect(200)
+
+  const resetUser = await User.findById(storedLockedUser._id)
+    .select('+failedLoginAttempts +loginLockedUntil')
+  assert.equal(resetUser.failedLoginAttempts, 0)
+  assert.equal(resetUser.loginLockedUntil, null)
+})
