@@ -95,6 +95,45 @@ export async function getMyItemReports() {
   return result.data.reports
 }
 
+
+async function prepareJpegForUpload(file) {
+  const bitmap = await createImageBitmap(file)
+  try {
+    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+    const context = canvas.getContext('2d')
+    if (!context) throw new Error('Your browser could not prepare the photo for upload.')
+    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((result) => result ? resolve(result) : reject(new Error('The photo could not be prepared for upload.')), 'image/jpeg', 0.82)
+    })
+    if (blob.size > 10 * 1024 * 1024) throw new Error('The prepared photo is larger than 10 MB.')
+    return blob
+  } finally {
+    bitmap.close?.()
+  }
+}
+
+export async function uploadItemPhoto(file) {
+  const csrfToken = await getCsrfToken()
+  const photo = await prepareJpegForUpload(file)
+  const response = await fetch('/api/items/photos', {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'image/jpeg',
+      'X-CSRF-Token': csrfToken,
+      Accept: 'application/json',
+    },
+    body: photo,
+  })
+  const result = await readJson(response)
+  if (!result.data?.photoId) throw new Error('The photo upload response was incomplete.')
+  return result.data.photoId
+}
+
 export async function createMyItemReport(details) {
   const result = await mutateItem('/api/items', 'POST', details)
   return result.data.report
