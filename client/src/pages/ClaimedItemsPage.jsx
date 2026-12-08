@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react'
+import { CalendarDays, MapPin, PackageCheck, PackageSearch } from 'lucide-react'
+import Navbar from '../components/Navbar.jsx'
+import { getMyClaimedItems } from '../api/itemReports.js'
+import './AuthPages.css'
+
+function formatDate(value) {
+  if (!value) return 'Date unavailable'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Date unavailable'
+    : new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
+}
+
+function ClaimedItemsPage() {
+  const [items, setItems] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    getMyClaimedItems()
+      .then((reports) => { if (active) setItems(reports) })
+      .catch((requestError) => { if (active) setError(requestError.message) })
+      .finally(() => { if (active) setIsLoading(false) })
+    return () => { active = false }
+  }, [])
+
+  return (
+    <div className="site-shell auth-page-shell">
+      <Navbar />
+      <main className="account-page-main page-width">
+        <section className="account-reports-panel" aria-labelledby="claimed-items-heading">
+          <div className="account-reports-heading">
+            <div>
+              <p className="auth-eyebrow">Your CampusFind activity</p>
+              <h1 id="claimed-items-heading">Claimed items</h1>
+              <p>Items whose claim requests were approved by their reporters.</p>
+            </div>
+          </div>
+          {error && <p className="auth-error account-feedback" role="alert">{error}</p>}
+          {isLoading ? (
+            <div className="account-reports-empty" role="status">Loading your claimed items…</div>
+          ) : items.length === 0 ? (
+            <div className="account-reports-empty">
+              <span className="account-reports-empty-icon"><PackageCheck aria-hidden="true" /></span>
+              <h2>No claimed items yet</h2>
+              <p>When a reporter approves one of your claim requests, the item will appear here.</p>
+            </div>
+          ) : (
+            <div className="account-report-list">
+              {items.map((item) => (
+                <article className="account-report-card" key={item.id}>
+                  <div className="account-report-icon is-found"><PackageCheck aria-hidden="true" /></div>
+                  <div className="account-report-main">
+                    <div className="account-report-title-row">
+                      <div><span className="account-report-type is-found">CLAIM APPROVED</span><h2>{item.name}</h2></div>
+                      <span className="account-report-status is-complete">Claimed</span>
+                    </div>
+                    <p className="account-report-description">{item.description}</p>
+                    <div className="account-report-meta">
+                      <span><PackageSearch aria-hidden="true" />{item.category}</span>
+                      <span><MapPin aria-hidden="true" />{item.location}</span>
+                      <span><CalendarDays aria-hidden="true" />Approved {formatDate(item.claimedAt)}</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  )
+}
+
+export default ClaimedItemsPage
