@@ -163,6 +163,13 @@
   color: var(--nav-active-terracotta);
 }
 
+/* Keep hover feedback visually distinct from the active-page indicator. */
+.desktop-nav a:not([aria-current='page']):hover,
+.mobile-nav a:not([aria-current='page']):hover {
+  background: rgb(255 255 255 / 58%);
+  color: var(--nav-active-terracotta);
+}
+
 .desktop-nav a[aria-current='page'],
 .mobile-nav a[aria-current='page'] {
   background: var(--nav-active-peach);
