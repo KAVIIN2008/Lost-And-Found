@@ -356,6 +356,8 @@ test('claimed found reports cannot be reopened while handover and return statuse
   const unchanged = await ItemReport.findById(found.id)
   assert.equal(unchanged.status, 'CLAIMED')
   assert.equal(unchanged.claimedBy.toString(), owner._id.toString())
+  await updateStatus(handover.id, 'HANDED_OVER').expect(200)
+  await updateStatus(returned.id, 'RETURNED').expect(200)
 })
 
 test('protects item reports from requests without a signed-in session', async () => {
