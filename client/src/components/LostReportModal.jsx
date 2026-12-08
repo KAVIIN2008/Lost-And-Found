@@ -36,8 +36,8 @@ function LostReportModal({ onClose, onCreated }) {
     event.target.value = ''
     if (!file) return
 
-    if (!file.type.toLowerCase().startsWith('image/')) {
-      setImageError('Choose an image file to continue.')
+    if (file.type !== 'image/jpeg' && file.type !== 'image/jpg') {
+      setImageError('Choose the original JPEG photo so its geotag metadata can be read.')
       return
     }
     if (file.size === 0 || file.size > maximumImageSize) {
