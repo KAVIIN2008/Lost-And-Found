@@ -52,7 +52,7 @@ function ClaimedItemsPage() {
             <div className="account-report-list">
               {items.map((item) => (
                 <article className="account-report-card" key={item.id}>
-                  <div className="account-report-icon is-found"><PackageCheck aria-hidden="true" /></div>
+                  {item.image ? <img className="account-report-photo" src={item.image} alt={item.imageAlt || `Photo of ${item.name}`} loading="lazy" /> : <div className="account-report-icon is-found"><PackageCheck aria-hidden="true" /></div>}
                   <div className="account-report-main">
                     <div className="account-report-title-row">
                       <div><span className="account-report-type is-found">CLAIM APPROVED</span><h2>{item.name}</h2></div>
