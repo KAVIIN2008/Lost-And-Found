@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays, MapPin, PackageCheck, PackageSearch } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
+import campusBg from '../assets/campus-background.jpg'
 import { getMyClaimedItems } from '../api/itemReports.js'
 import './AuthPages.css'
 
@@ -27,7 +28,7 @@ function ClaimedItemsPage() {
   }, [])
 
   return (
-    <div className="site-shell auth-page-shell">
+    <div className="site-shell auth-page-shell" style={{ '--campus-background': 'url("' + campusBg + '")' }}>
       <Navbar />
       <main className="account-page-main page-width">
         <section className="account-reports-panel" aria-labelledby="claimed-items-heading">
