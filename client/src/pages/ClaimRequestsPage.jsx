@@ -20,7 +20,8 @@ function ClaimRequestsPage() {
 
   const loadRequests = useCallback(async () => {
     try {
-      setReports(await getReceivedClaimRequests())
+      const items = await getReceivedClaimRequests()
+      setReports(items)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
@@ -28,7 +29,14 @@ function ClaimRequestsPage() {
     }
   }, [])
 
-  useEffect(() => { loadRequests() }, [loadRequests])
+  useEffect(() => {
+    let active = true
+    getReceivedClaimRequests()
+      .then((items) => { if (active) setReports(items) })
+      .catch((requestError) => { if (active) setError(requestError.message) })
+      .finally(() => { if (active) setIsLoading(false) })
+    return () => { active = false }
+  }, [])
 
   const handleDecision = async (reportId, claimId, decision) => {
     setBusyClaimId(claimId)
