@@ -1,7 +1,7 @@
 import { CalendarDays, ImageOff, MapPin, PackageCheck, ShieldCheck } from 'lucide-react'
 import ModalDialog from './ModalDialog.jsx'
 
-function FoundItemDetailsModal({ item, onClose }) {
+function FoundItemDetailsModal({ item, onClose, onClaim, onLogin, isAuthenticated, isSubmittingClaim, claimMessage, claimError }) {
   return (
     <ModalDialog
       className="found-item-modal"
@@ -42,15 +42,23 @@ function FoundItemDetailsModal({ item, onClose }) {
           <section className="found-verification" aria-labelledby="found-verification-heading">
             <h3 id="found-verification-heading"><ShieldCheck aria-hidden="true" /> Ownership verification</h3>
             <p>
-              Secure ownership questions and answer checks require backend support and are not
-              available yet. No verification answer is shown or stored in this page.
+              Submit a claim request to the person who reported this item. They will review it
+              before the item is marked as claimed.
             </p>
           </section>
           <div className="found-claim-action">
-            <button type="button" disabled aria-describedby="claim-pending-note">
-              Claim Item
+            <button
+              type="button"
+              onClick={isAuthenticated ? onClaim : onLogin}
+              disabled={isSubmittingClaim || item.status === 'CLAIMED'}
+              aria-describedby="claim-pending-note"
+            >
+              {isSubmittingClaim ? 'Sending request…' : isAuthenticated ? 'Request to Claim' : 'Sign in to Claim'}
             </button>
-            <p id="claim-pending-note">Claims will be available after secure verification is implemented.</p>
+            <p id="claim-pending-note">
+              {claimMessage || 'The reporter will review your request before ownership is transferred.'}
+            </p>
+            {claimError && <p className="auth-error" role="alert">{claimError}</p>}
           </div>
         </div>
       </div>
