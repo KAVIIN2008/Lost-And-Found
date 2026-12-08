@@ -1141,3 +1141,19 @@
     border-radius: 20px;
   }
 }
+
+
+.route-loading-fallback,
+.modal-loading-fallback {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 24px;
+  color: #244b4d;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.modal-loading-fallback {
+  min-height: 120px;
+}
