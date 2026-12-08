@@ -356,3 +356,129 @@ test('public listing rejects missing, malformed, excessive, and unsupported quer
   await request(app).get('/api/items?type=LOST&limit=51').expect(400)
   await request(app).get(`/api/items?type=LOST&search=${'x'.repeat(101)}`).expect(400)
 })
+
+
+test('claim requests are owner-reviewed, approval atomically removes the item from public listings, and claimant can view it', async () => {
+  const ownerAgent = request.agent(app)
+  const ownerCsrf = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/login', {
+    email: student.email,
+    password: student.password,
+  }, ownerCsrf).expect(200)
+
+  const created = await postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name: 'Claim workflow test laptop',
+    category: 'Electronics',
+    description: 'Silver laptop with a blue sticker.',
+    location: 'Library entrance',
+  }, ownerCsrf).expect(201)
+  const itemId = created.body.data.report.id
+
+  const claimantAgent = request.agent(app)
+  const claimantCsrf = await getCsrfToken(claimantAgent)
+  await postWithCsrf(claimantAgent, '/api/auth/register', {
+    fullName: 'Claimant Student',
+    email: 'claimant-workflow@example.com',
+    password: 'claimant-password-123',
+    role: 'STUDENT',
+  }, claimantCsrf).expect(201)
+
+  await claimantAgent
+    .post(`/api/items/${itemId}/claims`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(201)
+
+  await claimantAgent
+    .post(`/api/items/${itemId}/claims`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(409)
+
+  const received = await ownerAgent.get('/api/items/claims/received').expect(200)
+  const reportWithClaim = received.body.data.reports.find((report) => report.id === itemId)
+  assert.ok(reportWithClaim)
+  assert.equal(reportWithClaim.claims.length, 1)
+  assert.equal(reportWithClaim.claims[0].claimant.fullName, 'Claimant Student')
+  const claimId = reportWithClaim.claims[0].id
+
+  await ownerAgent
+    .patch(`/api/items/${itemId}/claims/${claimId}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({})
+    .expect(200)
+
+  const publicListing = await request(app)
+    .get('/api/items?type=FOUND&search=Claim%20workflow%20test%20laptop')
+    .expect(200)
+  assert.equal(publicListing.body.data.reports.length, 0)
+
+  const claimantItems = await claimantAgent.get('/api/items/claimed/mine').expect(200)
+  assert.equal(claimantItems.body.data.reports.length, 1)
+  assert.equal(claimantItems.body.data.reports[0].id, itemId)
+  assert.equal(claimantItems.body.data.reports[0].status, 'CLAIMED')
+
+  const ownerReports = await ownerAgent.get('/api/items/mine').expect(200)
+  assert.equal(ownerReports.body.data.reports.find((report) => report.id === itemId).status, 'CLAIMED')
+})
+
+test('only the original reporter can review claims and rejected requests leave an item open', async () => {
+  const ownerAgent = request.agent(app)
+  const ownerCsrf = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/login', {
+    email: student.email,
+    password: student.password,
+  }, ownerCsrf).expect(200)
+
+  const created = await postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name: 'Claim rejection test umbrella',
+    category: 'Accessories',
+    description: 'Navy umbrella with wooden handle.',
+    location: 'Sports block',
+  }, ownerCsrf).expect(201)
+  const itemId = created.body.data.report.id
+
+  const claimantAgent = request.agent(app)
+  const claimantCsrf = await getCsrfToken(claimantAgent)
+  await postWithCsrf(claimantAgent, '/api/auth/register', {
+    fullName: 'Second Claimant',
+    email: 'claimant-reject@example.com',
+    password: 'claimant-password-456',
+    role: 'STUDENT',
+  }, claimantCsrf).expect(201)
+
+  await claimantAgent
+    .post(`/api/items/${itemId}/claims`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(201)
+
+  const received = await ownerAgent.get('/api/items/claims/received').expect(200)
+  const claim = received.body.data.reports.find((report) => report.id === itemId).claims[0]
+
+  await claimantAgent
+    .patch(`/api/items/${itemId}/claims/${claim.id}/reject`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(404)
+
+  await ownerAgent
+    .patch(`/api/items/${itemId}/claims/${claim.id}/reject`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({})
+    .expect(200)
+
+  const publicListing = await request(app)
+    .get('/api/items?type=FOUND&search=Claim%20rejection%20test%20umbrella')
+    .expect(200)
+  assert.equal(publicListing.body.data.reports.length, 1)
+  assert.equal(publicListing.body.data.reports[0].status, 'OPEN')
+})
