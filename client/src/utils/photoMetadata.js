@@ -26,8 +26,12 @@ function readExifValue(view, entryOffset, littleEndian, tiffStart) {
       return denominator ? numerator / denominator : null
     })
   }
-  if (type === 3) return Array.from({ length: count }, (_, index) => view.getUint16(valueOffset + index * 2, littleEndian))
-  if (type === 4) return Array.from({ length: count }, (_, index) => view.getUint32(valueOffset + index * 4, littleEndian))
+  if (type === 3 || type === 4) {
+    const values = Array.from({ length: count }, (_, index) => type === 3
+      ? view.getUint16(valueOffset + index * 2, littleEndian)
+      : view.getUint32(valueOffset + index * 4, littleEndian))
+    return count === 1 ? values[0] : values
+  }
   return null
 }
 
