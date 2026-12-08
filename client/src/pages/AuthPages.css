@@ -889,3 +889,14 @@
     justify-content: center;
   }
 }
+
+
+.account-report-photo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #e5e0d6;
+  border-radius: 12px;
+  object-fit: cover;
+  background: #f2eee6;
+}
