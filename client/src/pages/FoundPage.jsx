@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Camera, Search, X } from 'lucide-react'
 import campusBg from '../assets/campus-background.jpg'
 import FoundReportModal from '../components/FoundReportModal.jsx'
@@ -7,6 +8,8 @@ import FoundItemDetailsModal from '../components/FoundItemDetailsModal.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
 import Navbar from '../components/Navbar.jsx'
 import { usePublicItemReports } from '../hooks/usePublicItemReports.js'
+import { useAuth } from '../auth/useAuth.js'
+import { submitItemClaim } from '../api/itemReports.js'
 import './FoundPage.css'
 
 const categories = [
@@ -20,6 +23,11 @@ const categories = [
 ]
 
 function FoundPage() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const [isSubmittingClaim, setIsSubmittingClaim] = useState(false)
+  const [claimMessage, setClaimMessage] = useState('')
+  const [claimError, setClaimError] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All Items')
   const [sortOrder, setSortOrder] = useState('newest')
@@ -63,7 +71,23 @@ function FoundPage() {
 
   const handleSelectItem = (item) => {
     setHoveredItemId(null)
+    setClaimMessage('')
+    setClaimError('')
     setSelectedItem(item)
+  }
+
+  const handleClaimItem = async () => {
+    if (!selectedItem || !user || isSubmittingClaim) return
+    setIsSubmittingClaim(true)
+    setClaimError('')
+    try {
+      await submitItemClaim(selectedItem.id)
+      setClaimMessage('Your request has been sent. The reporter will review it from their account.')
+    } catch (requestError) {
+      setClaimError(requestError.message)
+    } finally {
+      setIsSubmittingClaim(false)
+    }
   }
 
   return (
@@ -321,6 +345,12 @@ function FoundPage() {
         <FoundItemDetailsModal
           item={selectedItem}
           onClose={() => setSelectedItem(null)}
+          isAuthenticated={Boolean(user)}
+          onClaim={handleClaimItem}
+          onLogin={() => navigate('/login')}
+          isSubmittingClaim={isSubmittingClaim}
+          claimMessage={claimMessage}
+          claimError={claimError}
         />
       )}
 
