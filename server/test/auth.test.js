@@ -303,6 +303,61 @@ test('stores personal lost and found reports and tracks returned or handed-over 
     .expect(404)
 })
 
+test('claimed found reports cannot be reopened while handover and return statuses remain reversible', async () => {
+  const ownerAgent = request.agent(app)
+  const csrfToken = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/register', {
+    ...student,
+    email: 'status-transitions@example.com',
+  }, csrfToken).expect(201)
+
+  const owner = await User.findOne({ email: 'status-transitions@example.com' })
+  const found = await ItemReport.create({
+    owner: owner._id,
+    type: 'FOUND',
+    name: 'Claimed status fixture',
+    category: 'Accessories',
+    description: 'A found item used to test status transitions.',
+    location: 'Library',
+    status: 'CLAIMED',
+    claimedBy: owner._id,
+    claimedAt: new Date(),
+  })
+  const handover = await ItemReport.create({
+    owner: owner._id,
+    type: 'FOUND',
+    name: 'Handover status fixture',
+    category: 'Accessories',
+    description: 'A found item used to test handover transitions.',
+    location: 'Library',
+  })
+  const returned = await ItemReport.create({
+    owner: owner._id,
+    type: 'LOST',
+    name: 'Return status fixture',
+    category: 'Accessories',
+    description: 'A lost item used to test return transitions.',
+    location: 'Library',
+  })
+
+  const updateStatus = (id, status) => ownerAgent
+    .patch(`/api/items/${id}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({ status })
+
+  await updateStatus(handover.id, 'HANDED_OVER').expect(200)
+  await updateStatus(handover.id, 'OPEN').expect(200)
+  await updateStatus(returned.id, 'RETURNED').expect(200)
+  await updateStatus(returned.id, 'OPEN').expect(200)
+
+  const rejected = await updateStatus(found.id, 'OPEN').expect(409)
+  assert.match(rejected.body.message, /claimed/i)
+  const unchanged = await ItemReport.findById(found.id)
+  assert.equal(unchanged.status, 'CLAIMED')
+  assert.equal(unchanged.claimedBy.toString(), owner._id.toString())
+})
+
 test('protects item reports from requests without a signed-in session', async () => {
   await request(app).get('/api/items/mine').expect(401)
 })

@@ -126,6 +126,9 @@ export const updateMyItemReportStatus = asyncHandler(async (request, response) =
   })
 
   if (!report) throw new AppError(404, 'This report was not found in your account.')
+  if (report.status === 'CLAIMED') {
+    throw new AppError(409, 'A claimed item cannot be reopened or otherwise changed.')
+  }
 
   const { status } = request.validatedBody
   const allowedStatuses = report.type === 'FOUND'
@@ -141,12 +144,23 @@ export const updateMyItemReportStatus = asyncHandler(async (request, response) =
     )
   }
 
-  report.status = status
-  await report.save()
+  const updatedReport = await ItemReport.findOneAndUpdate(
+    {
+      _id: request.params.id,
+      owner: request.authUser._id,
+      status: { $ne: 'CLAIMED' },
+    },
+    { $set: { status } },
+    { new: true },
+  )
+
+  if (!updatedReport) {
+    throw new AppError(409, 'A claimed item cannot be reopened or otherwise changed.')
+  }
 
   response.json({
     success: true,
     message: 'The report status was updated.',
-    data: { report: serializeReport(report) },
+    data: { report: serializeReport(updatedReport) },
   })
 })
