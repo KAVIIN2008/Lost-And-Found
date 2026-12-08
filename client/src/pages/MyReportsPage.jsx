@@ -111,7 +111,6 @@ function MyReportsPage() {
       <Navbar />
       <main className="account-page-main page-width">
         <div className="account-dashboard">
-        <div className="account-dashboard">
           <section className="account-reports-panel" aria-labelledby="my-reports-heading">
             <div className="account-reports-heading">
               <div>
