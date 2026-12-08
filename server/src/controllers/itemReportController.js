@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import ItemReport from '../models/ItemReport.js'
 import ItemPhoto from '../models/ItemPhoto.js'
+import ItemPhoto from '../models/ItemPhoto.js'
 import { AppError } from '../utils/AppError.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
@@ -124,6 +125,12 @@ export const createItemReport = asyncHandler(async (request, response) => {
     await photo.save()
   }
 
+  if (photo) {
+    photo.usedAt = new Date()
+    photo.expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+    await photo.save()
+  }
+
   response.status(201).json({
     success: true,
     message: 'Your report was saved to your account.',
@@ -194,6 +201,8 @@ function serializePublicReport(report) {
     category: report.category,
     description: report.description,
     location: report.location,
+    image: report.photo ? `/api/items/photos/${report.photo}` : null,
+    imageAlt: report.name ? `Photo of ${report.name}` : 'Item photo',
     reportedAt: report.reportedAt,
     status: report.status,
     createdAt: report.createdAt,
@@ -219,7 +228,7 @@ export const listPublicItemReports = asyncHandler(async (request, response) => {
   const offset = (page - 1) * limit
   const [reports, total] = await Promise.all([
     ItemReport.find(filter)
-      .select('type name category description location reportedAt status createdAt updatedAt')
+      .select('type name category description location photo reportedAt status createdAt updatedAt')
       .sort({ reportedAt: direction, createdAt: direction, _id: direction })
       .skip(offset)
       .limit(limit)
@@ -246,7 +255,12 @@ export const listPublicItemReports = asyncHandler(async (request, response) => {
 })
 
 export const createItemReport = asyncHandler(async (request, response) => {
-  const { type, name, category, description, location, reportedAt } = request.validatedBody
+  const { type, name, category, description, location, reportedAt, photoId } = request.validatedBody
+  let photo = null
+  if (photoId) {
+    photo = await ItemPhoto.findOne({ _id: photoId, owner: request.authUser._id, usedAt: null })
+    if (!photo) throw new AppError(400, 'The uploaded photo is invalid, expired, or already attached to another report.')
+  }
   const report = await ItemReport.create({
     owner: request.authUser._id,
     type,
@@ -254,6 +268,7 @@ export const createItemReport = asyncHandler(async (request, response) => {
     category,
     description,
     location,
+    photo: photo?._id ?? null,
     reportedAt: reportedAt ? new Date(reportedAt) : new Date(),
     status: 'OPEN',
   })
