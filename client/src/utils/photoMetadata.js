@@ -109,13 +109,13 @@ function parseExifBuffer(buffer) {
         : typeof ifd0[0x0132] === 'string'
           ? ifd0[0x0132]
           : null
-      const dateMatch = dateTime?.match(/^([0-9]{4}):(\\d{2}):(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2})$/)
+      const dateMatch = dateTime?.match(/^([0-9]{4}):([0-9]{2}):([0-9]{2}) ([0-9]{2}):([0-9]{2}):([0-9]{2})$/)
       const offsetTime = typeof exif[0x9011] === 'string' ? exif[0x9011].trim() : ''
       let capturedAt = dateMatch
         ? dateMatch[1] + '-' + dateMatch[2] + '-' + dateMatch[3] + 'T' + dateMatch[4] + ':' + dateMatch[5] + ':' + dateMatch[6]
         : null
 
-      if (capturedAt && /^[+-]\\d{2}:\\d{2}$/.test(offsetTime)) {
+      if (capturedAt && /^[+-][0-9]{2}:[0-9]{2}$/.test(offsetTime)) {
         const absoluteCaptureTime = new Date(capturedAt + offsetTime)
         if (!Number.isNaN(absoluteCaptureTime.getTime())) {
           const pad = (value) => String(value).padStart(2, '0')
