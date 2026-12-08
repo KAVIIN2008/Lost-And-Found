@@ -23,6 +23,8 @@ const categories = [
 ]
 
 function LostPage() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
   const [searchTerm, setSearchTerm] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All Items')
   const [sortOrder, setSortOrder] = useState('newest')
