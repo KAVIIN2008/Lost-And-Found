@@ -353,6 +353,7 @@ function FoundPage() {
           <FoundReportModal
             categories={categories}
             onClose={() => setIsReportModalOpen(false)}
+            onCreated={retry}
           />
         </Suspense>
       )}
