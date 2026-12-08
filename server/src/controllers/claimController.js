@@ -168,7 +168,7 @@ export const approveClaimRequest = asyncHandler(async (request, response) => {
         'claimRequests.$.decidedAt': new Date(),
       },
     },
-    { new: true, runValidators: true },
+    { new: true },
   )
 
   if (!report) {
