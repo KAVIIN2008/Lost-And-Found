@@ -190,7 +190,7 @@ function FoundReportModal({ categories, onClose, onCreated }) {
           </label>
           <label>
             Date and time found
-            <input className="campus-text-control" name="foundAt" type="datetime-local" required value={form.foundAt} onChange={handleFieldChange} />
+            <input className="campus-text-control" name="foundAt" type="datetime-local" step="1" required value={form.foundAt} onChange={handleFieldChange} />
           </label>
         </div>
 
