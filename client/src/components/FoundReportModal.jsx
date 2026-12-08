@@ -32,7 +32,7 @@ function FoundReportModal({ categories, onClose, onCreated }) {
     const [file] = event.target.files ?? []
     event.target.value = ''
     if (!file) return
-    if (file.type !== 'image/jpeg' || file.size === 0 || file.size > maximumImageSize) {
+    if (!['image/jpeg', 'image/jpg'].includes(file.type) || file.size === 0 || file.size > maximumImageSize) {
       setImageError('Choose an original JPEG photo smaller than 10 MB.')
       return
     }
