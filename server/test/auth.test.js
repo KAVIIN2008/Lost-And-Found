@@ -5,6 +5,7 @@ import request from 'supertest'
 
 process.env.NODE_ENV = 'test'
 process.env.CLIENT_URL = 'http://localhost:5173'
+process.env.CLIENT_URLS = 'http://localhost:5174'
 process.env.JWT_SECRET = 'test-only-secret-with-more-than-thirty-two-characters'
 process.env.JWT_EXPIRES_IN = '1h'
 process.env.PORT = '5000'
@@ -17,6 +18,7 @@ let connectDatabase
 let disconnectDatabase
 
 const origin = process.env.CLIENT_URL
+const secondaryOrigin = 'http://localhost:5174'
 const student = {
   fullName: 'Campus Student',
   email: 'student@example.com',
@@ -24,8 +26,8 @@ const student = {
   role: 'STUDENT',
 }
 
-async function getCsrfToken(agent) {
-  const response = await agent.get('/api/auth/csrf').set('Origin', origin).expect(200)
+async function getCsrfToken(agent, requestOrigin = origin) {
+  const response = await agent.get('/api/auth/csrf').set('Origin', requestOrigin).expect(200)
   return response.body.data.csrfToken
 }
 
@@ -78,6 +80,38 @@ test('requires CSRF verification and rejects ADMIN self-registration', async () 
 
   await postWithCsrf(agent, '/api/auth/register', { ...student, role: 'ADMIN' }, csrfToken)
     .expect(400)
+})
+
+test('CSRF verification accepts every configured origin and rejects disallowed origins and invalid tokens', async () => {
+  const secondaryAgent = request.agent(app)
+  const secondaryCsrfToken = await getCsrfToken(secondaryAgent, secondaryOrigin)
+  await secondaryAgent
+    .post('/api/auth/register')
+    .set('Origin', secondaryOrigin)
+    .set('X-CSRF-Token', secondaryCsrfToken)
+    .send({ ...student, email: 'secondary-origin@example.com' })
+    .expect(201)
+
+  await secondaryAgent
+    .post('/api/auth/register')
+    .set('Origin', secondaryOrigin)
+    .set('X-CSRF-Token', 'mismatched-token')
+    .send({ ...student, email: 'mismatched-token@example.com' })
+    .expect(403)
+
+  await request(app)
+    .post('/api/auth/register')
+    .set('Origin', 'https://untrusted.example')
+    .set('Cookie', 'campusfind_csrf=valid-token')
+    .set('X-CSRF-Token', 'valid-token')
+    .send({ ...student, email: 'untrusted-origin@example.com' })
+    .expect(403)
+
+  await request(app)
+    .post('/api/auth/register')
+    .set('Origin', secondaryOrigin)
+    .send({ ...student, email: 'missing-token@example.com' })
+    .expect(403)
 })
 
 test('registers students with a hashed password and HttpOnly cookie session', async () => {
