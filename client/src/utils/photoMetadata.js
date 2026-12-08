@@ -109,7 +109,7 @@ function parseExifBuffer(buffer) {
         : typeof ifd0[0x0132] === 'string'
           ? ifd0[0x0132]
           : null
-      const dateMatch = dateTime?.match(/^(\\d{4}):(\\d{2}):(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2})$/)
+      const dateMatch = dateTime?.match(/^([0-9]{4}):(\\d{2}):(\\d{2}) (\\d{2}):(\\d{2}):(\\d{2})$/)
       const offsetTime = typeof exif[0x9011] === 'string' ? exif[0x9011].trim() : ''
       let capturedAt = dateMatch
         ? dateMatch[1] + '-' + dateMatch[2] + '-' + dateMatch[3] + 'T' + dateMatch[4] + ':' + dateMatch[5] + ':' + dateMatch[6]
