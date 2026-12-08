@@ -1694,3 +1694,167 @@
   opacity: 0.48;
   cursor: not-allowed;
 }
+
+
+/* Lost report camera and GPS photo capture. */
+.lost-report-content {
+  display: grid;
+  gap: 18px;
+}
+
+.lost-report-photo,
+.lost-report-location {
+  display: grid;
+  gap: 12px;
+  padding: 17px;
+  border: 1px solid #e5ded2;
+  border-radius: 14px;
+  background: #faf7f0;
+}
+
+.lost-report-section-heading h3,
+.lost-report-location h3 {
+  margin: 0;
+  color: #193c40;
+  font-family: var(--lost-heading-font);
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.lost-report-section-heading p,
+.lost-report-location > div > p {
+  margin: 5px 0 0;
+  color: #5b6861;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.lost-report-photo-actions,
+.lost-report-image-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.lost-report-photo-actions button,
+.lost-report-image-actions button,
+.lost-report-location-button {
+  display: inline-flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 13px;
+  border: 1px solid #c77d5c;
+  border-radius: 10px;
+  color: #fffdf8;
+  background: #a95738;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lost-report-photo-actions button:hover,
+.lost-report-image-actions button:hover,
+.lost-report-location-button:hover:not(:disabled) {
+  background: #91472d;
+}
+
+.lost-report-photo-actions svg,
+.lost-report-image-actions svg,
+.lost-report-location-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.lost-report-preview {
+  display: grid;
+  gap: 12px;
+}
+
+.lost-report-preview img {
+  display: block;
+  width: 100%;
+  max-height: 320px;
+  border: 1px solid #e5ded2;
+  border-radius: 12px;
+  object-fit: contain;
+  background: #eee7dc;
+}
+
+.lost-report-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.lost-report-help,
+.lost-report-note {
+  margin: 0;
+  color: #64716b;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.lost-report-location {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.lost-report-location-button {
+  white-space: nowrap;
+}
+
+.lost-report-location-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.lost-report-gps-success {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #285d43;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.lost-report-error {
+  margin: 0;
+  color: #a33f32;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.lost-report-note {
+  padding: 12px 14px;
+  border-left: 3px solid #b46a49;
+  border-radius: 7px;
+  background: #f8eee5;
+  color: #704832;
+}
+
+.lost-report-modal button:focus-visible {
+  outline: 3px solid #71908a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 520px) {
+  .lost-report-location {
+    grid-template-columns: 1fr;
+  }
+
+  .lost-report-location-button {
+    width: 100%;
+  }
+
+  .lost-report-photo-actions button,
+  .lost-report-image-actions button {
+    flex: 1 1 100%;
+  }
+}
