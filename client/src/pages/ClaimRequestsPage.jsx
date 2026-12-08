@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { CalendarDays, Check, MapPin, PackageSearch, X } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
+import campusBg from '../assets/campus-background.jpg'
 import { decideItemClaim, getReceivedClaimRequests } from '../api/itemReports.js'
 import './AuthPages.css'
 
@@ -52,7 +53,7 @@ function ClaimRequestsPage() {
   }
 
   return (
-    <div className="site-shell auth-page-shell">
+    <div className="site-shell auth-page-shell" style={{ '--campus-background': 'url("' + campusBg + '")' }}>
       <Navbar />
       <main className="account-page-main page-width">
         <section className="account-reports-panel" aria-labelledby="claim-requests-heading">
