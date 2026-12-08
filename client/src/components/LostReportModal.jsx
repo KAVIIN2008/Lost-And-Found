@@ -218,7 +218,7 @@ function LostReportModal({ onClose, onCreated }) {
         </div>
 
         <p className="lost-report-note" role="note">
-          EXIF data is read before upload. The saved image is re-encoded to remove embedded GPS metadata; the readable location and capture time remain attached to your report. If metadata is missing, enter those fields manually.
+          EXIF data is read before upload. The saved image is re-encoded to remove embedded GPS metadata. GPS coordinates are sent to the OpenStreetMap-based Photon service to look up the readable address. If metadata is missing, enter those fields manually.
         </p>
         {submitError && <p className="lost-report-error" role="alert">{submitError}</p>}
         <div className="lost-report-submit-row">
