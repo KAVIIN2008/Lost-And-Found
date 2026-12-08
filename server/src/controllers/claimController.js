@@ -35,6 +35,8 @@ function serializeReport(report, { includeClaims = false } = {}) {
     category: report.category,
     description: report.description,
     location: report.location,
+    image: report.photo ? `/api/items/photos/${report.photo}` : null,
+    imageAlt: report.name ? `Photo of ${report.name}` : 'Item photo',
     reportedAt: report.reportedAt,
     status: report.status,
     claimedAt: report.claimedAt,
