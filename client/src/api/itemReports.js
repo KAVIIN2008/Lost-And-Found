@@ -54,8 +54,8 @@ export function formatPublicReport(report) {
     ...report,
     reportedAt,
     reportedDate,
-    image: null,
-    imageAlt: 'No item photo was provided',
+    image: report.image || null,
+    imageAlt: report.imageAlt || 'No item photo was provided',
     identifyingDetails: '',
   }
 }
