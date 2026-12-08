@@ -315,7 +315,7 @@ function LostPage() {
 
       {isReportModalOpen && (
         <Suspense fallback={<div className="modal-loading-fallback" role="status">Loading report form…</div>}>
-          <LostReportModal onClose={() => setIsReportModalOpen(false)} />
+          <LostReportModal onClose={() => setIsReportModalOpen(false)} onCreated={retry} />
         </Suspense>
       )}
     </div>
