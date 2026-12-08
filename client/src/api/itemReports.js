@@ -108,3 +108,40 @@ export async function updateMyItemReportStatus(id, status) {
   )
   return result.data.report
 }
+
+export async function submitItemClaim(itemId) {
+  const result = await mutateItem(`/api/items/${encodeURIComponent(itemId)}/claims`, 'POST', {})
+  return result.data.report
+}
+
+export async function getReceivedClaimRequests() {
+  const response = await fetch('/api/items/claims/received', {
+    method: 'GET',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  const result = await readJson(response)
+  return result.data.reports
+}
+
+export async function getMyClaimedItems() {
+  const response = await fetch('/api/items/claimed/mine', {
+    method: 'GET',
+    credentials: 'include',
+    headers: { Accept: 'application/json' },
+  })
+  const result = await readJson(response)
+  return result.data.reports
+}
+
+export async function decideItemClaim(itemId, claimId, decision) {
+  if (!['approve', 'reject'].includes(decision)) {
+    throw new Error('Unsupported claim decision.')
+  }
+  const result = await mutateItem(
+    `/api/items/${encodeURIComponent(itemId)}/claims/${encodeURIComponent(claimId)}/${decision}`,
+    'PATCH',
+    {},
+  )
+  return result.data.report
+}
