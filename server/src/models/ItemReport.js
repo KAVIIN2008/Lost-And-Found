@@ -39,6 +39,7 @@ const itemReportSchema = new mongoose.Schema(
       trim: true,
       maxlength: 160,
     },
+    photo: { type: mongoose.Schema.Types.ObjectId, ref: 'ItemPhoto', default: null },
     reportedAt: {
       type: Date,
       required: true,
