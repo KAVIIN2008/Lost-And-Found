@@ -90,7 +90,8 @@ export function verifyCsrf(request, _response, next) {
   const origin = request.get('origin')
 
   if (
-    origin !== env.clientUrl
+    !origin
+    || !env.clientOrigins.includes(origin)
     || !cookieToken
     || !headerToken
     || Buffer.byteLength(cookieToken) !== Buffer.byteLength(headerToken)
