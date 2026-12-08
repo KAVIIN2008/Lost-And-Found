@@ -225,7 +225,15 @@ function Navbar() {
                     <div className="profile-menu-links">
                       <Link to="/account" onClick={closeMenu}>
                         <CircleUserRound aria-hidden="true" />
-                        <span>My Profile</span>
+                        <span>My Profile &amp; Reports</span>
+                      </Link>
+                      <Link to="/claims" onClick={closeMenu}>
+                        <ClipboardList aria-hidden="true" />
+                        <span>Claim Requests</span>
+                      </Link>
+                      <Link to="/claimed" onClick={closeMenu}>
+                        <Box aria-hidden="true" />
+                        <span>Claimed Items</span>
                       </Link>
                       <Link to="/lost" onClick={closeMenu}>
                         <Search aria-hidden="true" />
