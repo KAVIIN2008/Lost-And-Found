@@ -120,7 +120,7 @@ export const createItemReport = asyncHandler(async (request, response) => {
 
   if (photo) {
     photo.usedAt = new Date()
-    photo.expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
+    photo.expiresAt = null
     await photo.save()
   }
 
