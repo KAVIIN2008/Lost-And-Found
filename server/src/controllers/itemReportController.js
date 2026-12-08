@@ -33,7 +33,7 @@ export const listMyItemReports = asyncHandler(async (request, response) => {
 })
 
 function escapeRegularExpression(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return value.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')
 }
 
 function serializePublicReport(report) {
@@ -120,33 +120,47 @@ export const updateMyItemReportStatus = asyncHandler(async (request, response) =
     throw new AppError(400, 'The report ID is invalid.')
   }
 
-  const report = await ItemReport.findOne({
-    _id: request.params.id,
-    owner: request.authUser._id,
-  })
-
-  if (!report) throw new AppError(404, 'This report was not found in your account.')
-
   const { status } = request.validatedBody
-  const allowedStatuses = report.type === 'FOUND'
-    ? ['OPEN', 'HANDED_OVER']
-    : ['OPEN', 'RETURNED']
+  const allowedStatuses = status === 'HANDED_OVER'
+    ? ['FOUND']
+    : status === 'RETURNED'
+      ? ['LOST']
+      : ['LOST', 'FOUND']
 
-  if (!allowedStatuses.includes(status)) {
-    throw new AppError(
-      400,
-      report.type === 'FOUND'
-        ? 'A found item can only be awaiting handover or marked as handed over.'
-        : 'A lost item can only be marked as still missing or returned.',
-    )
+  const update = { $set: { status } }
+  const options = { new: true, runValidators: true }
+
+  if (status === 'HANDED_OVER') {
+    update.$set['claimRequests.$[pending].status'] = 'REJECTED'
+    update.$set['claimRequests.$[pending].decidedAt'] = new Date()
+    options.arrayFilters = [{ 'pending.status': 'PENDING' }]
   }
 
-  report.status = status
-  await report.save()
+  const report = await ItemReport.findOneAndUpdate(
+    {
+      _id: request.params.id,
+      owner: request.authUser._id,
+      type: { $in: allowedStatuses },
+      status: { $ne: 'CLAIMED' },
+    },
+    update,
+    options,
+  )
+
+  if (!report) {
+    const ownedReport = await ItemReport.exists({
+      _id: request.params.id,
+      owner: request.authUser._id,
+    })
+    if (!ownedReport) throw new AppError(404, 'This report was not found in your account.')
+    throw new AppError(409, 'A claimed item cannot be reopened or changed.')
+  }
 
   response.json({
     success: true,
-    message: 'The report status was updated.',
+    message: status === 'HANDED_OVER'
+      ? 'The report was marked as handed over and pending claim requests were closed.'
+      : 'The report status was updated.',
     data: { report: serializeReport(report) },
   })
 })
