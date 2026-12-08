@@ -24,6 +24,7 @@ function LostReportModal({ onClose, onCreated }) {
   })
   const cameraInputRef = useRef(null)
   const fileInputRef = useRef(null)
+  const metadataRequestRef = useRef(0)
 
   useEffect(() => {
     return () => {
@@ -49,6 +50,7 @@ function LostReportModal({ onClose, onCreated }) {
       if (currentUrl) URL.revokeObjectURL(currentUrl)
       return URL.createObjectURL(file)
     })
+    const metadataRequest = ++metadataRequestRef.current
     setImage(file)
     setForm((current) => ({ ...current, location: '', lostAt: '' }))
     setImageError('')
@@ -57,6 +59,7 @@ function LostReportModal({ onClose, onCreated }) {
 
     try {
       const metadata = await readPhotoMetadata(file)
+      if (metadataRequest !== metadataRequestRef.current) return
       if (!metadata.capturedAt && !metadata.hasGps) {
         setMetadataStatus('missing')
         setMetadataMessage('This photo has no GPS location or capture time in its EXIF metadata. Use the original geotagged camera photo.')
@@ -71,6 +74,8 @@ function LostReportModal({ onClose, onCreated }) {
         setMetadataStatus('geocoding')
         try {
           const address = await reverseGeocode(metadata.latitude, metadata.longitude)
+        if (metadataRequest !== metadataRequestRef.current) return
+          if (metadataRequest !== metadataRequestRef.current) return
           setForm((current) => ({ ...current, location: address.slice(0, 160) }))
           setMetadataStatus('complete')
           setMetadataMessage(metadata.capturedAt
@@ -85,12 +90,14 @@ function LostReportModal({ onClose, onCreated }) {
         setMetadataMessage('Photo capture time was filled automatically, but this photo has no GPS coordinates.')
       }
     } catch (error) {
+      if (metadataRequest !== metadataRequestRef.current) return
       setMetadataStatus('missing')
       setMetadataMessage(error.message)
     }
   }
 
   const clearImage = () => {
+    metadataRequestRef.current += 1
     setImage(null)
     setPreviewUrl((currentUrl) => {
       if (currentUrl) URL.revokeObjectURL(currentUrl)
