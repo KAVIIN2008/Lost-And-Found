@@ -12,6 +12,14 @@ import {
   updateItemReportStatusSchema,
 } from '../validators/itemReportValidator.js'
 import { AppError } from '../utils/AppError.js'
+import {
+  approveClaimRequest,
+  listClaimRequestsForReport,
+  listMyClaimedItems,
+  listReceivedClaimRequests,
+  rejectClaimRequest,
+  submitClaimRequest,
+} from '../controllers/claimController.js'
 
 const router = Router()
 
@@ -53,6 +61,12 @@ router.get('/', validateQuery(publicItemReportQuerySchema), listPublicItemReport
 
 router.use(requireAuth)
 router.get('/mine', listMyItemReports)
+router.get('/claimed/mine', listMyClaimedItems)
+router.get('/claims/received', listReceivedClaimRequests)
+router.get('/:id/claims', listClaimRequestsForReport)
+router.post('/:id/claims', verifyCsrf, submitClaimRequest)
+router.patch('/:id/claims/:claimId/approve', verifyCsrf, approveClaimRequest)
+router.patch('/:id/claims/:claimId/reject', verifyCsrf, rejectClaimRequest)
 router.post('/', verifyCsrf, validateBody(createItemReportSchema), createItemReport)
 router.patch('/:id/status', verifyCsrf, validateBody(updateItemReportStatusSchema), updateMyItemReportStatus)
 
