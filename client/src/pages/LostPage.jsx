@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Plus, Search, X } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
+import ListingSkeleton from '../components/ListingSkeleton.jsx'
 import LostItemDetailsModal from '../components/LostItemDetailsModal.jsx'
 import ModalDialog from '../components/ModalDialog.jsx'
 import campusBg from '../assets/campus-background.jpg'
@@ -203,16 +204,7 @@ function LostPage() {
           </div>
 
           {isLoading ? (
-            <div
-              className="lost-empty-state"
-              role="status"
-              aria-live="polite"
-            >
-              <h3>Loading lost items…</h3>
-              <p>
-                Getting the latest reports from the campus community.
-              </p>
-            </div>
+            <ListingSkeleton label="Loading lost items" />
           ) : error ? (
             <div className="lost-empty-state" role="alert">
               <h3>Lost items could not be loaded.</h3>

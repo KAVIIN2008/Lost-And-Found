@@ -6,6 +6,7 @@ import campusBg from '../assets/campus-background.jpg'
 import FoundReportModal from '../components/FoundReportModal.jsx'
 import FoundItemDetailsModal from '../components/FoundItemDetailsModal.jsx'
 import LostItemCard from '../components/LostItemCard.jsx'
+import ListingSkeleton from '../components/ListingSkeleton.jsx'
 import Navbar from '../components/Navbar.jsx'
 import { usePublicItemReports } from '../hooks/usePublicItemReports.js'
 import { useAuth } from '../auth/useAuth.js'
@@ -228,16 +229,7 @@ function FoundPage() {
           </div>
 
           {isLoading ? (
-            <div
-              className="found-empty-state"
-              role="status"
-              aria-live="polite"
-            >
-              <h3>Loading found items…</h3>
-              <p>
-                Getting the latest reports from the campus community.
-              </p>
-            </div>
+            <ListingSkeleton label="Loading found items" />
           ) : error ? (
             <div className="found-empty-state" role="alert">
               <h3>Found items could not be loaded.</h3>
