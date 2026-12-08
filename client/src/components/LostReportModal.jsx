@@ -50,6 +50,7 @@ function LostReportModal({ onClose, onCreated }) {
       return URL.createObjectURL(file)
     })
     setImage(file)
+    setForm((current) => ({ ...current, location: '', lostAt: '' }))
     setImageError('')
     setMetadataMessage('')
     setMetadataStatus('reading')
@@ -70,7 +71,7 @@ function LostReportModal({ onClose, onCreated }) {
         setMetadataStatus('geocoding')
         try {
           const address = await reverseGeocode(metadata.latitude, metadata.longitude)
-          setForm((current) => ({ ...current, location: address }))
+          setForm((current) => ({ ...current, location: address.slice(0, 160) }))
           setMetadataStatus('complete')
           setMetadataMessage(metadata.capturedAt
             ? 'Photo location and capture time were read and filled automatically.'
