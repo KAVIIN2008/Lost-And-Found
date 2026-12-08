@@ -141,12 +141,13 @@ export const login = asyncHandler(async (request, response) => {
         const currentUser = await User.findById(user._id).select('+loginLockedUntil')
         const retryAfterSeconds = Math.max(1, Math.ceil(((currentUser?.loginLockedUntil?.getTime() || Date.now() + loginLockDurationMs) - Date.now()) / 1000))
         response.set('Retry-After', String(retryAfterSeconds))
-        throw new AppError(429, 'Too many incorrect login attempts. Please try again in 3 minutes.')
+        throw new AppError(429, loginLockMessage(retryAfterSeconds))
       }
 
       if (updatedUser.loginLockedUntil) {
-        response.set('Retry-After', String(Math.ceil((updatedUser.loginLockedUntil.getTime() - Date.now()) / 1000)))
-        throw new AppError(429, 'Too many incorrect login attempts. Please try again in 3 minutes.')
+        const retryAfterSeconds = Math.max(1, Math.ceil((updatedUser.loginLockedUntil.getTime() - Date.now()) / 1000))
+        response.set('Retry-After', String(retryAfterSeconds))
+        throw new AppError(429, loginLockMessage(retryAfterSeconds))
       }
     }
 
