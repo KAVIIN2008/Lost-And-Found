@@ -20,6 +20,7 @@ function formatDate(value) {
 
 function getStatus(report) {
   if (report.type === 'FOUND') {
+    if (report.status === 'CLAIMED') return { label: 'Claim approved', className: 'is-complete' }
     return report.status === 'HANDED_OVER'
       ? { label: 'Handed over', className: 'is-complete' }
       : { label: 'Awaiting handover', className: 'is-pending' }
