@@ -517,6 +517,78 @@ test('claim requests are owner-reviewed, approval atomically removes the item fr
   assert.equal(ownerReports.body.data.reports.find((report) => report.id === itemId).status, 'CLAIMED')
 })
 
+test('claim approval rejects competing claims atomically and allows only one concurrent approval', async () => {
+  const ownerAgent = request.agent(app)
+  const ownerCsrf = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/register', {
+    ...student,
+    email: 'atomic-approval-owner@example.com',
+  }, ownerCsrf).expect(201)
+
+  const claimantAgents = []
+  for (const [index, email] of ['claim-atomic-one@example.com', 'claim-atomic-two@example.com'].entries()) {
+    const claimantAgent = request.agent(app)
+    const claimantCsrf = await getCsrfToken(claimantAgent)
+    await postWithCsrf(claimantAgent, '/api/auth/register', {
+      fullName: `Atomic Claimant ${index + 1}`,
+      email,
+      password: `atomic-claim-password-${index + 1}`,
+      role: 'STUDENT',
+    }, claimantCsrf).expect(201)
+    claimantAgents.push({ agent: claimantAgent, csrfToken: claimantCsrf })
+  }
+
+  const createFoundItem = (name) => postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name,
+    category: 'Accessories',
+    description: 'A found item used to test competing claim approvals.',
+    location: 'Student center',
+  }, ownerCsrf)
+  const submitClaims = async (itemId) => {
+    for (const { agent, csrfToken } of claimantAgents) {
+      await agent
+        .post(`/api/items/${itemId}/claims`)
+        .set('Origin', origin)
+        .set('X-CSRF-Token', csrfToken)
+        .send({})
+        .expect(201)
+    }
+
+    const received = await ownerAgent.get('/api/items/claims/received').expect(200)
+    return received.body.data.reports.find((report) => report.id === itemId).claims
+  }
+
+  const firstItem = await createFoundItem('Atomic claim response fixture').expect(201)
+  const firstItemId = firstItem.body.data.report.id
+  const firstClaims = await submitClaims(firstItemId)
+  const approval = await ownerAgent
+    .patch(`/api/items/${firstItemId}/claims/${firstClaims[0].id}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({})
+    .expect(200)
+
+  const responseClaims = approval.body.data.report.claims
+  assert.equal(responseClaims.find((claim) => claim.id === firstClaims[0].id).status, 'APPROVED')
+  assert.equal(responseClaims.find((claim) => claim.id === firstClaims[1].id).status, 'REJECTED')
+
+  const secondItem = await createFoundItem('Concurrent claim approval fixture').expect(201)
+  const secondItemId = secondItem.body.data.report.id
+  const secondClaims = await submitClaims(secondItemId)
+  const approvalResponses = await Promise.all(secondClaims.map((claim) => ownerAgent
+    .patch(`/api/items/${secondItemId}/claims/${claim.id}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send()))
+  assert.deepEqual(approvalResponses.map(({ status }) => status).sort(), [200, 409])
+
+  const concurrentReport = await ItemReport.findById(secondItemId)
+  assert.equal(concurrentReport.claimRequests.filter(({ status }) => status === 'APPROVED').length, 1)
+  assert.equal(concurrentReport.claimRequests.filter(({ status }) => status === 'REJECTED').length, 1)
+  assert.equal(concurrentReport.claimRequests.some(({ status }) => status === 'PENDING'), false)
+})
+
 test('only the original reporter can review claims and rejected requests leave an item open', async () => {
   const ownerAgent = request.agent(app)
   const ownerCsrf = await getCsrfToken(ownerAgent)
