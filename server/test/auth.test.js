@@ -5,6 +5,7 @@ import request from 'supertest'
 
 process.env.NODE_ENV = 'test'
 process.env.CLIENT_URL = 'http://localhost:5173'
+process.env.CLIENT_URLS = 'http://localhost:5174'
 process.env.JWT_SECRET = 'test-only-secret-with-more-than-thirty-two-characters'
 process.env.JWT_EXPIRES_IN = '1h'
 process.env.PORT = '5000'
@@ -17,6 +18,7 @@ let connectDatabase
 let disconnectDatabase
 
 const origin = process.env.CLIENT_URL
+const secondaryOrigin = 'http://localhost:5174'
 const student = {
   fullName: 'Campus Student',
   email: 'student@example.com',
@@ -24,8 +26,8 @@ const student = {
   role: 'STUDENT',
 }
 
-async function getCsrfToken(agent) {
-  const response = await agent.get('/api/auth/csrf').set('Origin', origin).expect(200)
+async function getCsrfToken(agent, requestOrigin = origin) {
+  const response = await agent.get('/api/auth/csrf').set('Origin', requestOrigin).expect(200)
   return response.body.data.csrfToken
 }
 
@@ -78,6 +80,38 @@ test('requires CSRF verification and rejects ADMIN self-registration', async () 
 
   await postWithCsrf(agent, '/api/auth/register', { ...student, role: 'ADMIN' }, csrfToken)
     .expect(400)
+})
+
+test('CSRF verification accepts every configured origin and rejects disallowed origins and invalid tokens', async () => {
+  const secondaryAgent = request.agent(app)
+  const secondaryCsrfToken = await getCsrfToken(secondaryAgent, secondaryOrigin)
+  await secondaryAgent
+    .post('/api/auth/register')
+    .set('Origin', secondaryOrigin)
+    .set('X-CSRF-Token', secondaryCsrfToken)
+    .send({ ...student, email: 'secondary-origin@example.com' })
+    .expect(201)
+
+  await secondaryAgent
+    .post('/api/auth/register')
+    .set('Origin', secondaryOrigin)
+    .set('X-CSRF-Token', 'mismatched-token')
+    .send({ ...student, email: 'mismatched-token@example.com' })
+    .expect(403)
+
+  await request(app)
+    .post('/api/auth/register')
+    .set('Origin', 'https://untrusted.example')
+    .set('Cookie', 'campusfind_csrf=valid-token')
+    .set('X-CSRF-Token', 'valid-token')
+    .send({ ...student, email: 'untrusted-origin@example.com' })
+    .expect(403)
+
+  await request(app)
+    .post('/api/auth/register')
+    .set('Origin', secondaryOrigin)
+    .send({ ...student, email: 'missing-token@example.com' })
+    .expect(403)
 })
 
 test('registers students with a hashed password and HttpOnly cookie session', async () => {
@@ -269,8 +303,110 @@ test('stores personal lost and found reports and tracks returned or handed-over 
     .expect(404)
 })
 
+test('claimed found reports cannot be reopened while handover and return statuses remain reversible', async () => {
+  const ownerAgent = request.agent(app)
+  const csrfToken = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/register', {
+    ...student,
+    email: 'status-transitions@example.com',
+  }, csrfToken).expect(201)
+
+  const owner = await User.findOne({ email: 'status-transitions@example.com' })
+  const found = await ItemReport.create({
+    owner: owner._id,
+    type: 'FOUND',
+    name: 'Claimed status fixture',
+    category: 'Accessories',
+    description: 'A found item used to test status transitions.',
+    location: 'Library',
+    status: 'CLAIMED',
+    claimedBy: owner._id,
+    claimedAt: new Date(),
+  })
+  const handover = await ItemReport.create({
+    owner: owner._id,
+    type: 'FOUND',
+    name: 'Handover status fixture',
+    category: 'Accessories',
+    description: 'A found item used to test handover transitions.',
+    location: 'Library',
+  })
+  const returned = await ItemReport.create({
+    owner: owner._id,
+    type: 'LOST',
+    name: 'Return status fixture',
+    category: 'Accessories',
+    description: 'A lost item used to test return transitions.',
+    location: 'Library',
+  })
+
+  const updateStatus = (id, status) => ownerAgent
+    .patch(`/api/items/${id}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({ status })
+
+  await updateStatus(handover.id, 'HANDED_OVER').expect(200)
+  await updateStatus(handover.id, 'OPEN').expect(200)
+  await updateStatus(returned.id, 'RETURNED').expect(200)
+  await updateStatus(returned.id, 'OPEN').expect(200)
+
+  const rejected = await updateStatus(found.id, 'OPEN').expect(409)
+  assert.match(rejected.body.message, /claimed/i)
+  const unchanged = await ItemReport.findById(found.id)
+  assert.equal(unchanged.status, 'CLAIMED')
+  assert.equal(unchanged.claimedBy.toString(), owner._id.toString())
+  await updateStatus(handover.id, 'HANDED_OVER').expect(200)
+  await updateStatus(returned.id, 'RETURNED').expect(200)
+})
+
 test('protects item reports from requests without a signed-in session', async () => {
   await request(app).get('/api/items/mine').expect(401)
+})
+
+test('rejects invalid item and claim ObjectIds with a clear 400 response', async () => {
+  const ownerAgent = request.agent(app)
+  const csrfToken = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/register', {
+    ...student,
+    email: 'invalid-id-owner@example.com',
+  }, csrfToken).expect(201)
+
+  const created = await postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name: 'Invalid identifier fixture',
+    category: 'Accessories',
+    description: 'A report used to test invalid route identifiers.',
+    location: 'Student center',
+  }, csrfToken).expect(201)
+  const itemId = created.body.data.report.id
+
+  const invalidItem = await ownerAgent.get('/api/items/not-an-object-id/claims').expect(400)
+  assert.equal(invalidItem.body.success, false)
+  assert.match(invalidItem.body.message, /item ID is invalid/i)
+
+  await ownerAgent
+    .post('/api/items/not-an-object-id/claims')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({})
+    .expect(400)
+
+  const invalidClaim = await ownerAgent
+    .patch(`/api/items/${itemId}/claims/not-an-object-id/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({})
+    .expect(400)
+  assert.equal(invalidClaim.body.success, false)
+  assert.match(invalidClaim.body.message, /claim request ID is invalid/i)
+
+  await ownerAgent
+    .patch(`/api/items/${itemId}/status`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .send({ status: 'HANDED_OVER' })
+    .expect(200)
 })
 
 test('public listings are unauthenticated, type-scoped, open-only, and omit private account fields', async () => {
@@ -375,6 +511,13 @@ test('claim requests are owner-reviewed, approval atomically removes the item fr
   }, ownerCsrf).expect(201)
   const itemId = created.body.data.report.id
 
+  await ownerAgent
+    .post(`/api/items/${itemId}/claims`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({})
+    .expect(403)
+
   const claimantAgent = request.agent(app)
   const claimantCsrf = await getCsrfToken(claimantAgent)
   await postWithCsrf(claimantAgent, '/api/auth/register', {
@@ -426,6 +569,78 @@ test('claim requests are owner-reviewed, approval atomically removes the item fr
   assert.equal(ownerReports.body.data.reports.find((report) => report.id === itemId).status, 'CLAIMED')
 })
 
+test('claim approval rejects competing claims atomically and allows only one concurrent approval', async () => {
+  const ownerAgent = request.agent(app)
+  const ownerCsrf = await getCsrfToken(ownerAgent)
+  await postWithCsrf(ownerAgent, '/api/auth/register', {
+    ...student,
+    email: 'atomic-approval-owner@example.com',
+  }, ownerCsrf).expect(201)
+
+  const claimantAgents = []
+  for (const [index, email] of ['claim-atomic-one@example.com', 'claim-atomic-two@example.com'].entries()) {
+    const claimantAgent = request.agent(app)
+    const claimantCsrf = await getCsrfToken(claimantAgent)
+    await postWithCsrf(claimantAgent, '/api/auth/register', {
+      fullName: `Atomic Claimant ${index + 1}`,
+      email,
+      password: `atomic-claim-password-${index + 1}`,
+      role: 'STUDENT',
+    }, claimantCsrf).expect(201)
+    claimantAgents.push({ agent: claimantAgent, csrfToken: claimantCsrf })
+  }
+
+  const createFoundItem = (name) => postWithCsrf(ownerAgent, '/api/items', {
+    type: 'FOUND',
+    name,
+    category: 'Accessories',
+    description: 'A found item used to test competing claim approvals.',
+    location: 'Student center',
+  }, ownerCsrf)
+  const submitClaims = async (itemId) => {
+    for (const { agent, csrfToken } of claimantAgents) {
+      await agent
+        .post(`/api/items/${itemId}/claims`)
+        .set('Origin', origin)
+        .set('X-CSRF-Token', csrfToken)
+        .send({})
+        .expect(201)
+    }
+
+    const received = await ownerAgent.get('/api/items/claims/received').expect(200)
+    return received.body.data.reports.find((report) => report.id === itemId).claims
+  }
+
+  const firstItem = await createFoundItem('Atomic claim response fixture').expect(201)
+  const firstItemId = firstItem.body.data.report.id
+  const firstClaims = await submitClaims(firstItemId)
+  const approval = await ownerAgent
+    .patch(`/api/items/${firstItemId}/claims/${firstClaims[0].id}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send({})
+    .expect(200)
+
+  const responseClaims = approval.body.data.report.claims
+  assert.equal(responseClaims.find((claim) => claim.id === firstClaims[0].id).status, 'APPROVED')
+  assert.equal(responseClaims.find((claim) => claim.id === firstClaims[1].id).status, 'REJECTED')
+
+  const secondItem = await createFoundItem('Concurrent claim approval fixture').expect(201)
+  const secondItemId = secondItem.body.data.report.id
+  const secondClaims = await submitClaims(secondItemId)
+  const approvalResponses = await Promise.all(secondClaims.map((claim) => ownerAgent
+    .patch(`/api/items/${secondItemId}/claims/${claim.id}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', ownerCsrf)
+    .send()))
+  assert.deepEqual(approvalResponses.map(({ status }) => status).sort(), [200, 409])
+
+  const concurrentReport = await ItemReport.findById(secondItemId)
+  assert.equal(concurrentReport.claimRequests.filter(({ status }) => status === 'APPROVED').length, 1)
+  assert.equal(concurrentReport.claimRequests.filter(({ status }) => status === 'REJECTED').length, 1)
+  assert.equal(concurrentReport.claimRequests.some(({ status }) => status === 'PENDING'), false)
+})
+
 test('only the original reporter can review claims and rejected requests leave an item open', async () => {
   const ownerAgent = request.agent(app)
   const ownerCsrf = await getCsrfToken(ownerAgent)
@@ -461,6 +676,13 @@ test('only the original reporter can review claims and rejected requests leave a
 
   const received = await ownerAgent.get('/api/items/claims/received').expect(200)
   const claim = received.body.data.reports.find((report) => report.id === itemId).claims[0]
+
+  await claimantAgent
+    .patch(`/api/items/${itemId}/claims/${claim.id}/approve`)
+    .set('Origin', origin)
+    .set('X-CSRF-Token', claimantCsrf)
+    .send({})
+    .expect(404)
 
   await claimantAgent
     .patch(`/api/items/${itemId}/claims/${claim.id}/reject`)
