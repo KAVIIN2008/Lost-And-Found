@@ -13,6 +13,7 @@ process.env.PORT = '5000'
 let app
 let User
 let ItemReport
+let ItemPhoto
 let mongoServer
 let connectDatabase
 let disconnectDatabase
@@ -45,10 +46,12 @@ before(async () => {
   ;({ default: app } = await import('../src/app.js'))
   ;({ default: User } = await import('../src/models/User.js'))
   ;({ default: ItemReport } = await import('../src/models/ItemReport.js'))
+  ;({ default: ItemPhoto } = await import('../src/models/ItemPhoto.js'))
   ;({ connectDatabase, disconnectDatabase } = await import('../src/config/db.js'))
   await connectDatabase()
   await User.init()
   await ItemReport.init()
+  await ItemPhoto.init()
 })
 
 after(async () => {
@@ -655,4 +658,78 @@ test('a claimed item cannot be reopened or marked as handed over again', async (
     .set('X-CSRF-Token', ownerCsrf)
     .send({ status: 'OPEN' })
     .expect(409)
+})
+
+
+test('authenticated photo upload attaches a sanitized JPEG to the public lost-item listing', async () => {
+  const agent = request.agent(app)
+  const csrfToken = await getCsrfToken(agent)
+  await postWithCsrf(agent, '/api/auth/login', {
+    email: student.email,
+    password: student.password,
+  }, csrfToken).expect(200)
+
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xd9])
+  const upload = await agent.post('/api/items/photos')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .set('Content-Type', 'image/jpeg')
+    .send(jpeg)
+    .expect(201)
+  const photoId = upload.body.data.photoId
+  assert.match(photoId, /^[a-f0-9]{24}$/i)
+
+  const report = await postWithCsrf(agent, '/api/items', {
+    type: 'LOST',
+    name: 'Photo-backed test wallet',
+    category: 'Accessories',
+    description: 'Brown wallet with a stitched edge.',
+    location: 'Main library, Pollachi',
+    reportedAt: new Date().toISOString(),
+    photoId,
+  }, csrfToken).expect(201)
+
+  assert.equal(report.body.data.report.image, `/api/items/photos/${photoId}`)
+  const listing = await request(app)
+    .get('/api/items?type=LOST&search=Photo-backed%20test%20wallet')
+    .expect(200)
+  assert.equal(listing.body.data.reports[0].image, `/api/items/photos/${photoId}`)
+
+  const imageResponse = await request(app)
+    .get(`/api/items/photos/${photoId}`)
+    .expect(200)
+  assert.equal(imageResponse.headers['content-type'], 'image/jpeg')
+  assert.deepEqual(imageResponse.body, jpeg)
+
+  const storedPhoto = await ItemPhoto.findById(photoId)
+  assert.ok(storedPhoto.usedAt instanceof Date)
+})
+
+test('item photo upload rejects unauthenticated, invalid-content, and oversized requests', async () => {
+  await request(app)
+    .post('/api/items/photos')
+    .set('Content-Type', 'image/jpeg')
+    .send(Buffer.from([0xff, 0xd8, 0xff, 0xd9]))
+    .expect(401)
+
+  const agent = request.agent(app)
+  const csrfToken = await getCsrfToken(agent)
+  await postWithCsrf(agent, '/api/auth/login', {
+    email: student.email,
+    password: student.password,
+  }, csrfToken).expect(200)
+
+  await agent.post('/api/items/photos')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .set('Content-Type', 'image/png')
+    .send(Buffer.from([0x89, 0x50, 0x4e, 0x47]))
+    .expect(400)
+
+  await agent.post('/api/items/photos')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', csrfToken)
+    .set('Content-Type', 'image/jpeg')
+    .send(Buffer.alloc(10 * 1024 * 1024 + 1, 0))
+    .expect(413)
 })
