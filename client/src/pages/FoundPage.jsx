@@ -2,7 +2,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, Search, X } from 'lucide-react'
-import campusBg from '../assets/campus-background.jpg'
+import campusBg from '../assets/campus-background.webp'
 const FoundReportModal = lazy(() => import('../components/FoundReportModal.jsx'))
 const FoundItemDetailsModal = lazy(() => import('../components/FoundItemDetailsModal.jsx'))
 import LostItemCard from '../components/LostItemCard.jsx'

@@ -6,7 +6,7 @@ import LostItemCard from '../components/LostItemCard.jsx'
 import ListingSkeleton from '../components/ListingSkeleton.jsx'
 const LostItemDetailsModal = lazy(() => import('../components/LostItemDetailsModal.jsx'))
 const ModalDialog = lazy(() => import('../components/ModalDialog.jsx'))
-import campusBg from '../assets/campus-background.jpg'
+import campusBg from '../assets/campus-background.webp'
 import { usePublicItemReports } from '../hooks/usePublicItemReports.js'
 import './LostPage.css'
 

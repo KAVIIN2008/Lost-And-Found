@@ -5,7 +5,7 @@ import { createMyItemReport, getMyItemReports, updateMyItemReportStatus } from '
 import { useAuth } from '../auth/useAuth.js'
 import Navbar from '../components/Navbar.jsx'
 import UserProfileSummary from '../components/UserProfileSummary.jsx'
-import campusBg from '../assets/campus-background.jpg'
+import campusBg from '../assets/campus-background.webp'
 import './AuthPages.css'
 
 const categories = ['Electronics', 'Bags', 'ID Cards', 'Books', 'Accessories', 'Other']

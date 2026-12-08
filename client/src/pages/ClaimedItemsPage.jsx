@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { CalendarDays, MapPin, PackageCheck, PackageSearch } from 'lucide-react'
 import Navbar from '../components/Navbar.jsx'
-import campusBg from '../assets/campus-background.jpg'
+import campusBg from '../assets/campus-background.webp'
 import { getMyClaimedItems } from '../api/itemReports.js'
 import './AuthPages.css'
 
