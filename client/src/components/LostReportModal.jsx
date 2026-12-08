@@ -20,6 +20,13 @@ function LostReportModal({ onClose }) {
     }
   }, [previewUrl])
 
+  const captureLocation = () => {
+    if (!window.isSecureContext || !navigator.geolocation) {
+      setLocationStatus('unavailable')
+      setLocationError('Location tagging requires HTTPS (or localhost) and a browser that supports location.')
+      return
+    }
+
   const handleImageChange = (event) => {
     const [file] = event.target.files ?? []
     event.target.value = ''
@@ -41,6 +48,7 @@ function LostReportModal({ onClose }) {
     })
     setImage(file)
     setImageError('')
+    captureLocation()
   }
 
   const clearImage = () => {
@@ -51,45 +59,11 @@ function LostReportModal({ onClose }) {
     })
     setImageError('')
   }
-
-  const captureLocation = () => {
-    if (!window.isSecureContext || !navigator.geolocation) {
-      setLocationStatus('unavailable')
-      setLocationError('Location tagging requires HTTPS (or localhost) and a browser that supports location.')
-      return
-    }
-
-    setLocationStatus('requesting')
-    setLocationError('')
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setLocation({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: position.coords.accuracy,
-          capturedAt: new Date(position.timestamp).toISOString(),
-        })
-        setLocationStatus('granted')
-      },
-      (error) => {
-        setLocationStatus(error.code === error.PERMISSION_DENIED ? 'denied' : 'error')
-        setLocationError(
-          error.code === error.PERMISSION_DENIED
-            ? 'Location permission was denied. Allow it in your browser settings and try again.'
-            : error.code === error.POSITION_UNAVAILABLE
-              ? 'Your device could not determine its current location.'
-              : 'The location request timed out. Please try again.',
-        )
-      },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
-    )
-  }
-
   return (
     <ModalDialog
       className="lost-report-modal"
       title="Report a lost item"
-      description="Take a photo and capture its location details."
+      description="Take a photo and capture its GPS location. Your browser will ask for location permission after the photo is selected."
       onClose={onClose}
     >
       <div className="lost-report-content">
@@ -158,7 +132,7 @@ function LostReportModal({ onClose }) {
         <section className="lost-report-location" aria-labelledby="lost-report-location-heading">
           <div>
             <h3 id="lost-report-location-heading">Photo location tag</h3>
-            <p>Allow location access to record the coordinates alongside this photo.</p>
+            <p>Location tagging starts after you take or choose a photo. You can also refresh the coordinates here.</p>
           </div>
           <button
             className="lost-report-location-button"
