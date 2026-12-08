@@ -7,6 +7,7 @@ export const createItemReportSchema = z.object({
   description: z.string().trim().min(3).max(1000),
   location: z.string().trim().min(2).max(160),
   reportedAt: z.string().datetime().optional(),
+  photoId: z.string().regex(/^[a-f\\d]{24}$/i).optional(),
 }).strict()
 
 export const updateItemReportStatusSchema = z.object({
