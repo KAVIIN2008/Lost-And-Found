@@ -1,0 +1,117 @@
+import { useCallback, useEffect, useState } from 'react'
+import { CalendarDays, Check, MapPin, PackageSearch, X } from 'lucide-react'
+import Navbar from '../components/Navbar.jsx'
+import { decideItemClaim, getReceivedClaimRequests } from '../api/itemReports.js'
+import './AuthPages.css'
+
+function formatDate(value) {
+  if (!value) return 'Date unavailable'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Date unavailable'
+    : new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(date)
+}
+
+function ClaimRequestsPage() {
+  const [reports, setReports] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [busyClaimId, setBusyClaimId] = useState('')
+
+  const loadRequests = useCallback(async () => {
+    setError('')
+    try {
+      setReports(await getReceivedClaimRequests())
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { loadRequests() }, [loadRequests])
+
+  const handleDecision = async (reportId, claimId, decision) => {
+    setBusyClaimId(claimId)
+    setError('')
+    try {
+      await decideItemClaim(reportId, claimId, decision)
+      await loadRequests()
+    } catch (requestError) {
+      setError(requestError.message)
+    } finally {
+      setBusyClaimId('')
+    }
+  }
+
+  return (
+    <div className="site-shell auth-page-shell">
+      <Navbar />
+      <main className="account-page-main page-width">
+        <section className="account-reports-panel" aria-labelledby="claim-requests-heading">
+          <div className="account-reports-heading">
+            <div>
+              <p className="auth-eyebrow">Review ownership requests</p>
+              <h1 id="claim-requests-heading">Claim requests</h1>
+              <p>Review people who believe an item you found belongs to them.</p>
+            </div>
+          </div>
+          {error && <p className="auth-error account-feedback" role="alert">{error}</p>}
+          {isLoading ? (
+            <div className="account-reports-empty" role="status">Loading claim requests…</div>
+          ) : reports.length === 0 ? (
+            <div className="account-reports-empty">
+              <span className="account-reports-empty-icon"><PackageSearch aria-hidden="true" /></span>
+              <h2>No claim requests yet</h2>
+              <p>Requests for items you reported as found will appear here.</p>
+            </div>
+          ) : (
+            <div className="account-report-list">
+              {reports.map((report) => (
+                <article className="account-report-card" key={report.id}>
+                  <div className="account-report-icon is-found"><PackageSearch aria-hidden="true" /></div>
+                  <div className="account-report-main">
+                    <div className="account-report-title-row">
+                      <div><span className="account-report-type is-found">FOUND ITEM</span><h2>{report.name}</h2></div>
+                      <span className={`account-report-status ${report.status === 'CLAIMED' ? 'is-complete' : 'is-pending'}`}>
+                        {report.status === 'CLAIMED' ? 'Claimed' : 'Open'}
+                      </span>
+                    </div>
+                    <p className="account-report-description">{report.description}</p>
+                    <div className="account-report-meta">
+                      <span><MapPin aria-hidden="true" />{report.location}</span>
+                      <span><CalendarDays aria-hidden="true" />Reported {formatDate(report.reportedAt)}</span>
+                    </div>
+                    <div className="claim-request-list">
+                      {report.claims.map((claim) => (
+                        <div className="claim-request-row" key={claim.id}>
+                          <div>
+                            <strong>{claim.claimant.fullName || 'Campus member'}</strong>
+                            <span>{claim.claimant.role || 'User'} · Requested {formatDate(claim.createdAt)}</span>
+                            <span className={`account-report-status ${claim.status === 'APPROVED' ? 'is-complete' : claim.status === 'PENDING' ? 'is-pending' : ''}`}>{claim.status}</span>
+                          </div>
+                          {claim.status === 'PENDING' && report.status === 'OPEN' && (
+                            <div className="claim-request-actions">
+                              <button type="button" onClick={() => handleDecision(report.id, claim.id, 'approve')} disabled={Boolean(busyClaimId)}>
+                                <Check aria-hidden="true" />{busyClaimId === claim.id ? 'Working…' : 'Approve'}
+                              </button>
+                              <button type="button" onClick={() => handleDecision(report.id, claim.id, 'reject')} disabled={Boolean(busyClaimId)}>
+                                <X aria-hidden="true" />Reject
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </main>
+    </div>
+  )
+}
+
+export default ClaimRequestsPage
