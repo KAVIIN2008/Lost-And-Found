@@ -62,7 +62,7 @@ function parseExifBuffer(buffer) {
     const segmentLength = view.getUint16(offset + 2, false)
     if (segmentLength < 2 || offset + 2 + segmentLength > view.byteLength) break
 
-    if (marker === 0xe1 && readAscii(view, offset + 4, 6) === 'Exif\u0000') {
+    if (marker === 0xe1 && readAscii(view, offset + 4, 6).startsWith('Exif')) {
       const tiffStart = offset + 10
       const byteOrder = readAscii(view, tiffStart, 2)
       const littleEndian = byteOrder === 'II'
