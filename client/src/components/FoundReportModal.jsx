@@ -23,6 +23,7 @@ function FoundReportModal({ categories, onClose, onCreated }) {
   })
   const cameraInputRef = useRef(null)
   const fileInputRef = useRef(null)
+  const metadataRequestRef = useRef(0)
 
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl)
@@ -41,6 +42,7 @@ function FoundReportModal({ categories, onClose, onCreated }) {
       if (current) URL.revokeObjectURL(current)
       return URL.createObjectURL(file)
     })
+    const metadataRequest = ++metadataRequestRef.current
     setImage(file)
     setImageError('')
     setReportError('')
@@ -50,12 +52,14 @@ function FoundReportModal({ categories, onClose, onCreated }) {
 
     try {
       const metadata = await readPhotoMetadata(file)
+      if (metadataRequest !== metadataRequestRef.current) return
       if (metadata.capturedAt) {
         setForm((current) => ({ ...current, foundAt: metadata.capturedAt }))
       }
       if (metadata.hasGps) {
         setMetadataStatus('geocoding')
         const address = await reverseGeocode(metadata.latitude, metadata.longitude)
+        if (metadataRequest !== metadataRequestRef.current) return
         setForm((current) => ({ ...current, location: address.slice(0, 160) }))
         setMetadataStatus('complete')
         setMetadataMessage(metadata.capturedAt
@@ -69,12 +73,14 @@ function FoundReportModal({ categories, onClose, onCreated }) {
         setMetadataMessage('This photo has no GPS or capture time metadata. Enter both fields manually.')
       }
     } catch (error) {
+      if (metadataRequest !== metadataRequestRef.current) return
       setMetadataStatus('missing')
       setMetadataMessage(error.message)
     }
   }
 
   const clearImage = () => {
+    metadataRequestRef.current += 1
     setImage(null)
     setPreviewUrl((current) => {
       if (current) URL.revokeObjectURL(current)
